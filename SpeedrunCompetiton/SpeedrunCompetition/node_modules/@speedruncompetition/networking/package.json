@@ -1,0 +1,6 @@
+{
+  "name": "@speedruncompetition/networking",
+  "scripts": {
+    "build": "rootsdk build proto"
+  }
+}

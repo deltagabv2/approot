@@ -1,0 +1,36 @@
+{
+  "id": "ADIY7jsfhAmWaQe8yV6O7Q",
+  "version": "1.0.0",
+  "package": {
+    "client": {
+      "deploy": "client/dist"
+    },
+    "server": {
+      "launch": "server/dist/main.js",
+      "deploy": ["server/dist", "networking/gen/server"],
+      "nodeModules": ["node_modules"]
+    }
+  },
+  "settings": {
+    "groups": [
+      {
+        "key": "general",
+        "title": "SpeedrunApp — Configuration",
+        "items": [
+          {
+            "key": "tournamentManagers",
+            "title": "Gestionnaires de tournois",
+            "description": "Choisis les rôles et les membres autorisés à gérer les compétitions.",
+            "required": true,
+            "confirmation": "Enregistrer",
+            "roleOrMember": {
+              "selectBehavior": "roleMultiAndUserMulti",
+              "userIds": [],
+              "communityRoleIds": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
