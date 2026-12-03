@@ -398,6 +398,7 @@ export default function App() {
           className="nav-item"
           onClick={() => {
             setError("");
+            setCreateStep(1);
             setCreateOpen(true);
           }}
         >
@@ -469,6 +470,7 @@ export default function App() {
                 className="primary"
                 onClick={() => {
                   setError("");
+                  setCreateStep(1);
                   setCreateOpen(true);
                 }}
               >
