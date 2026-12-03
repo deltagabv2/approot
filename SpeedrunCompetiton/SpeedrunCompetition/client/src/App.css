@@ -999,3 +999,113 @@ nav {
     flex-direction: column;
   }
 }
+
+
+/* Guided tournament creation */
+.tournament-form {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+  text-align: left;
+}
+.create-progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-bottom: 5px;
+}
+.create-progress-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  border-bottom: 2px solid var(--border);
+  color: var(--muted);
+}
+.create-progress-step.active { border-color: var(--purple); color: #eee9ff; }
+.create-progress-step > span {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border-radius: 50%;
+  background: #262735;
+  font-size: 11px;
+  font-weight: 700;
+}
+.create-progress-step.active > span { background: #45366f; color: #d7caff; }
+.create-progress-step small { font-size: 10px; font-weight: 700; }
+.create-step { display: grid; gap: 17px; }
+.create-step-heading > span { color: var(--purple); font-size: 9px; font-weight: 700; letter-spacing: 1.2px; }
+.create-step-heading h3 { margin: 7px 0 5px; font: 600 19px "Space Grotesk", sans-serif; }
+.create-step-heading p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.tournament-form label { display: grid; gap: 8px; color: #c9cada; font-size: 11px; font-weight: 600; }
+.tournament-form input, .tournament-form select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid #34364a;
+  border-radius: 9px;
+  outline: none;
+  color: #f3f1fb;
+  background: #10121c;
+  font: 12px "DM Sans", sans-serif;
+}
+.tournament-form input:focus, .tournament-form select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px #a78bfa1c; }
+.tournament-form select:disabled { opacity: .55; cursor: not-allowed; }
+.selection-summary, .selected-game-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #3b3159;
+  border-radius: 9px;
+  color: #d5caff;
+  background: #211d31;
+  font-size: 11px;
+}
+.selection-summary span { display: grid; gap: 3px; }
+.selection-summary small { color: var(--muted); font-size: 10px; }
+.category-choice-list { display: grid; gap: 8px; }
+.category-choice {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: #eee;
+  background: #11131d;
+  text-align: left;
+}
+.category-choice:hover, .category-choice.selected { border-color: var(--purple); background: #211d31; }
+.category-choice-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #c8b7ff; background: #30264c; }
+.category-choice > span:nth-child(2) { display: grid; gap: 4px; flex: 1; }
+.category-choice b { font-size: 12px; }
+.category-choice small { color: var(--muted); font-size: 10px; }
+.category-choice-check { color: var(--green); font-weight: 700; }
+.selected-game-line { flex-wrap: wrap; font-size: 10px; }
+.selected-game-line button { margin-left: auto; border: 0; color: #c7b5ff; background: transparent; font-size: 10px; }
+.create-step-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.secondary-action {
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: #c6c7d4;
+  background: #1a1b28;
+  font-size: 11px;
+}
+.secondary-action:hover { background: #252638; }
+.create-step-actions .primary, .create-step > .primary { min-height: 40px; }
+.form-error { margin: 0; padding: 10px 12px; border: 1px solid #71404a; border-radius: 8px; color: #ffb5bd; background: #351e28; font-size: 11px; line-height: 1.5; }
+.modal { max-height: min(90vh, 760px); overflow-y: auto; text-align: left; }
+.modal-symbol { margin-left: 0; }
+.modal > .kicker, .modal > h2 { text-align: left; }
+@media (max-width: 520px) {
+  .create-progress-step { gap: 5px; padding: 7px 3px; }
+  .create-progress-step small { font-size: 9px; }
+  .create-step-actions { align-items: stretch; }
+  .create-step-actions > button { flex: 1; }
+}
