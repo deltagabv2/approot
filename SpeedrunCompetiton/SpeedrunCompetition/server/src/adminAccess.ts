@@ -1,7 +1,7 @@
-import { Client, RootAppStartState } from "@rootsdk/server-app";
+import { Client, RootAppStartState, UserGuid, CommunityRoleGuid } from "@rootsdk/server-app";
 
 let adminRoleIds = new Set<string>();
-let communityMembers: ReadonlyMap<string, ReadonlySet<string>> = new Map();
+let communityMembers: ReadonlyMap<UserGuid, ReadonlySet<CommunityRoleGuid>> = new Map();
 
 export function configureAdminAccess(state: RootAppStartState): void {
   // Configure SPEEDRUN_ADMIN_ROLE_IDS in the server environment with one or
@@ -12,7 +12,7 @@ export function configureAdminAccess(state: RootAppStartState): void {
       .map((id) => id.trim())
       .filter(Boolean),
   );
-  communityMembers = state.communityMembers as ReadonlyMap<string, ReadonlySet<string>>;
+  communityMembers = state.communityMembers;
 }
 
 export function requireAdmin(client: Client): void {
