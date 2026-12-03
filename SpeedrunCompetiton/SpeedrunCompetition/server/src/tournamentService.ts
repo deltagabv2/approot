@@ -59,7 +59,8 @@ export class TournamentService extends TournamentServiceBase {
       !tournament.category ||
       !tournament.gameId ||
       !tournament.categoryId ||
-      (tournament.endsAt && Date.parse(tournament.endsAt) <= Date.parse(tournament.startsAt))
+      Number.isNaN(Date.parse(tournament.startsAt)) ||
+      (tournament.endsAt && (Number.isNaN(Date.parse(tournament.endsAt)) || Date.parse(tournament.endsAt) <= Date.parse(tournament.startsAt)))
     ) {
       throw new Error(
         "Le titre, le jeu et la catégorie sont obligatoires.",
@@ -97,7 +98,8 @@ export class TournamentService extends TournamentServiceBase {
       !request.gameId ||
       !request.categoryId ||
       !request.startsAt ||
-      Number.isNaN(Date.parse(request.startsAt))
+      Number.isNaN(Date.parse(request.startsAt)) ||
+      (request.endsAt && (Number.isNaN(Date.parse(request.endsAt)) || Date.parse(request.endsAt) <= Date.parse(request.startsAt)))
     ) {
       throw new Error("Les informations du tournoi sont invalides.");
     }
