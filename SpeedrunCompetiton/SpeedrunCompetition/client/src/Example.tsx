@@ -312,6 +312,8 @@ export default function App() {
       setRunTime("");
       setRunVideoUrl("");
       setRunMessage("Run envoyée ! Elle apparaîtra dans le classement après validation.");
+      const pendingResponse = await runServiceClient.listPending({ tournamentId: selectedTournament.id }).catch(() => ({ submissions: [] }));
+      setPendingRuns(pendingResponse.submissions);
       await loadTournaments();
       const refreshed = await tournamentServiceClient.list({});
       const currentTournament = refreshed.tournaments.find((item) => item.id === selectedTournament.id);
