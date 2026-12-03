@@ -4,33 +4,47 @@ exports.configureAdminAccess = configureAdminAccess;
 exports.isCommunityAdmin = isCommunityAdmin;
 exports.requireAdmin = requireAdmin;
 exports.requireTournamentModerator = requireTournamentModerator;
-let adminRoleIds = new Set();
-let communityMembers = new Map();
-function configureAdminAccess(state) {
-    // Configure SPEEDRUN_ADMIN_ROLE_IDS in the server environment with one or
-    // more comma-separated Root community role IDs. Fail closed if unset.
-    adminRoleIds = new Set((process.env.SPEEDRUN_ADMIN_ROLE_IDS ?? "")
-        .split(",")
-        .map((id) => id.trim())
-        .filter(Boolean));
-    communityMembers = state.communityMembers;
+const server_app_1 = require("@rootsdk/server-app");
+let communityOwnerId;
+function readAdmins() {
+    return server_app_1.rootServer.globalSettings?.general?.admins;
 }
-function isCommunityAdmin(client) {
-    if (adminRoleIds.size === 0)
+/**
+ * The Root community owner is always an administrator.
+ * Additional administrators can be selected in the app's Root settings.
+ * No community role or server environment variable is required for the owner.
+ */
+async function configureAdminAccess() {
+    const community = await server_app_1.rootServer.community.communities.get();
+    communityOwnerId = community.ownerUserId;
+    // Keep owner permissions correct if community ownership is transferred.
+    server_app_1.rootServer.community.communities.on(server_app_1.CommunityEvent.CommunityEdited, (event) => {
+        communityOwnerId = event.ownerUserId;
+    });
+}
+async function isCommunityAdmin(client) {
+    if (communityOwnerId && client.userId === communityOwnerId) {
+        return true;
+    }
+    const admins = readAdmins();
+    if (!admins)
         return false;
-    const memberRoles = communityMembers.get(client.userId) ?? new Set();
-    return [...memberRoles].some((roleId) => adminRoleIds.has(roleId));
-}
-function requireAdmin(client) {
-    if (adminRoleIds.size === 0) {
-        throw new Error("Accès administrateur non configuré. Définis SPEEDRUN_ADMIN_ROLE_IDS côté serveur.");
+    try {
+        return await admins.isMember({ userId: client.userId });
     }
-    if (!isCommunityAdmin(client)) {
-        throw new Error("Cette action est réservée aux administrateurs.");
+    catch (error) {
+        console.error("[adminAccess] Unable to verify app administrator:", error);
+        return false;
     }
 }
-function requireTournamentModerator(client, authorizedAdminIds = []) {
-    if (!isCommunityAdmin(client) && !authorizedAdminIds.includes(client.userId)) {
+async function requireAdmin(client) {
+    if (!(await isCommunityAdmin(client))) {
+        throw new Error("Cette action est réservée aux administrateurs de l’application.");
+    }
+}
+async function requireTournamentModerator(client, authorizedAdminIds = []) {
+    if (!(await isCommunityAdmin(client)) &&
+        !authorizedAdminIds.includes(client.userId)) {
         throw new Error("Cette action est réservée aux modérateurs autorisés de ce tournoi.");
     }
 }

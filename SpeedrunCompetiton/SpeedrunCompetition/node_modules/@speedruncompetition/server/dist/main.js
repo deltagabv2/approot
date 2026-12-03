@@ -5,8 +5,8 @@ const tournamentService_1 = require("./tournamentService");
 const catalogService_1 = require("./catalogService");
 const adminAccess_1 = require("./adminAccess");
 const runService_1 = require("./runService");
-async function onStarting(_state) {
-    (0, adminAccess_1.configureAdminAccess)(_state);
+async function onStarting() {
+    await (0, adminAccess_1.configureAdminAccess)();
     server_app_1.rootServer.lifecycle.addService(tournamentService_1.tournamentService);
     server_app_1.rootServer.lifecycle.addService(catalogService_1.catalogService);
     server_app_1.rootServer.lifecycle.addService(runService_1.runService);

@@ -36,7 +36,7 @@ export class TournamentService extends TournamentServiceBase {
     request: TournamentCreateRequest,
     client: Client,
   ): Promise<TournamentCreateResponse> {
-    requireAdmin(client);
+    await requireAdmin(client);
     const tournament: Tournament = {
       id: crypto.randomUUID(),
       title: request.title.trim(),
@@ -85,7 +85,7 @@ export class TournamentService extends TournamentServiceBase {
     request: TournamentUpdateRequest,
     _client: Client,
   ): Promise<TournamentUpdateResponse> {
-    requireAdmin(_client);
+    await requireAdmin(_client);
     const title = request.title.trim();
     const game = request.game.trim();
     const category = request.category.trim();
@@ -145,7 +145,7 @@ export class TournamentService extends TournamentServiceBase {
     request: TournamentDeleteRequest,
     _client: Client,
   ): Promise<TournamentDeleteResponse> {
-    requireAdmin(_client);
+    await requireAdmin(_client);
     if (!request.id) {
       throw new Error("Identifiant du tournoi manquant.");
     }

@@ -74,13 +74,13 @@ class RunService extends gen_server_1.RunServiceBase {
         const tournaments = await (0, tournamentRepository_1.listTournaments)();
         const runs = await (0, runRepository_1.listRuns)();
         if (!request.tournamentId) {
-            (0, adminAccess_1.requireAdmin)(client);
+            await (0, adminAccess_1.requireAdmin)(client);
             return { submissions: runs.filter((item) => item.status === "pending") };
         }
         const tournament = tournaments.find((item) => item.id === request.tournamentId);
         if (!tournament)
             throw new Error("Tournoi introuvable.");
-        (0, adminAccess_1.requireTournamentModerator)(client, tournament.authorizedAdminIds ?? []);
+        await (0, adminAccess_1.requireTournamentModerator)(client, tournament.authorizedAdminIds ?? []);
         return {
             submissions: runs.filter((item) => item.tournamentId === request.tournamentId && item.status === "pending"),
         };
@@ -92,7 +92,7 @@ class RunService extends gen_server_1.RunServiceBase {
         const tournament = (await (0, tournamentRepository_1.listTournaments)()).find((item) => item.id === existing.tournamentId);
         if (!tournament)
             throw new Error("Tournoi introuvable.");
-        (0, adminAccess_1.requireTournamentModerator)(client, tournament.authorizedAdminIds ?? []);
+        await (0, adminAccess_1.requireTournamentModerator)(client, tournament.authorizedAdminIds ?? []);
         if (existing.status !== "pending")
             throw new Error("Cette run a déjà été modérée.");
         const updated = {

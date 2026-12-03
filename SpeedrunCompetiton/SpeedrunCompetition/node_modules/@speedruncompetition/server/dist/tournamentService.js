@@ -12,7 +12,7 @@ class TournamentService extends gen_server_1.TournamentServiceBase {
         };
     }
     async create(request, client) {
-        (0, adminAccess_1.requireAdmin)(client);
+        await (0, adminAccess_1.requireAdmin)(client);
         const tournament = {
             id: crypto.randomUUID(),
             title: request.title.trim(),
@@ -48,7 +48,7 @@ class TournamentService extends gen_server_1.TournamentServiceBase {
         return { tournament };
     }
     async update(request, _client) {
-        (0, adminAccess_1.requireAdmin)(_client);
+        await (0, adminAccess_1.requireAdmin)(_client);
         const title = request.title.trim();
         const game = request.game.trim();
         const category = request.category.trim();
@@ -92,7 +92,7 @@ class TournamentService extends gen_server_1.TournamentServiceBase {
         return { tournament: saved };
     }
     async delete(request, _client) {
-        (0, adminAccess_1.requireAdmin)(_client);
+        await (0, adminAccess_1.requireAdmin)(_client);
         if (!request.id) {
             throw new Error("Identifiant du tournoi manquant.");
         }
