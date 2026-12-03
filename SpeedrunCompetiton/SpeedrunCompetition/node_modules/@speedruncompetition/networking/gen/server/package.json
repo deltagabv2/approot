@@ -1,6 +1,6 @@
 {
   "name": "@speedruncompetition/gen-server",
-  "version": "1.0.1793228721951",
+  "version": "1.0.1796321495490",
 	"dependencies": {
 		"@speedruncompetition/gen-shared": "file:../shared"
 	},

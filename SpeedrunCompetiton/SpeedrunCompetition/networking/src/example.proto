@@ -120,7 +120,7 @@ service TournamentService {
       returns (rootsdk.Void);
       
   rpc Update(TournamentUpdateRequest) returns (TournamentUpdateResponse);
-rpc Delete(TournamentDeleteRequest) returns (TournamentDeleteResponse);
+  rpc Delete(TournamentDeleteRequest) returns (TournamentDeleteResponse);
 }
 
 // ========================

@@ -33,6 +33,49 @@ class TournamentService extends gen_server_1.TournamentServiceBase {
         this.broadcastCreated(event, "all", client);
         return { tournament };
     }
+    async update(request, _client) {
+        const title = request.title.trim();
+        const game = request.game.trim();
+        const category = request.category.trim();
+        if (!request.id ||
+            !title ||
+            !game ||
+            !category ||
+            !request.gameId ||
+            !request.categoryId ||
+            !request.startsAt ||
+            Number.isNaN(Date.parse(request.startsAt))) {
+            throw new Error("Les informations du tournoi sont invalides.");
+        }
+        const existing = (await (0, tournamentRepository_1.listTournaments)()).find((tournament) => tournament.id === request.id);
+        if (!existing) {
+            throw new Error("Tournoi introuvable.");
+        }
+        const tournament = {
+            ...existing,
+            title,
+            game,
+            category,
+            startsAt: request.startsAt,
+            gameId: request.gameId,
+            categoryId: request.categoryId,
+        };
+        const saved = await (0, tournamentRepository_1.updateTournament)(tournament);
+        if (!saved) {
+            throw new Error("Impossible de modifier ce tournoi.");
+        }
+        return { tournament: saved };
+    }
+    async delete(request, _client) {
+        if (!request.id) {
+            throw new Error("Identifiant du tournoi manquant.");
+        }
+        const deleted = await (0, tournamentRepository_1.deleteTournament)(request.id);
+        if (!deleted) {
+            throw new Error("Tournoi introuvable.");
+        }
+        return { deleted };
+    }
 }
 exports.TournamentService = TournamentService;
 exports.tournamentService = new TournamentService();
