@@ -1147,3 +1147,6 @@ nav {
  .detail-run-row { grid-template-columns:40px minmax(70px,1fr) 90px; }
  .detail-run-row a { grid-column:2 / -1; }
 }
+
+.tournament-form textarea { width:100%; min-width:0; padding:12px 13px; border:1px solid #34364a; border-radius:9px; outline:none; color:#f3f1fb; background:#10121c; font:12px "DM Sans",sans-serif; resize:vertical; }
+.tournament-form textarea:focus { border-color:var(--purple); box-shadow:0 0 0 3px #a78bfa1c; }
