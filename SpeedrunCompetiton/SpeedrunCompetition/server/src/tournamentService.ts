@@ -47,6 +47,10 @@ export class TournamentService extends TournamentServiceBase {
       status: "À venir",
       gameId: request.gameId,
       categoryId: request.categoryId,
+      endsAt: request.endsAt,
+      description: request.description,
+      rules: request.rules,
+      authorizedAdminIds: [],
     };
 
     if (
@@ -54,7 +58,8 @@ export class TournamentService extends TournamentServiceBase {
       !tournament.game ||
       !tournament.category ||
       !tournament.gameId ||
-      !tournament.categoryId
+      !tournament.categoryId ||
+      (tournament.endsAt && Date.parse(tournament.endsAt) <= Date.parse(tournament.startsAt))
     ) {
       throw new Error(
         "Le titre, le jeu et la catégorie sont obligatoires.",
@@ -113,6 +118,10 @@ export class TournamentService extends TournamentServiceBase {
       startsAt: request.startsAt,
       gameId: request.gameId,
       categoryId: request.categoryId,
+      endsAt: request.endsAt,
+      description: request.description,
+      rules: request.rules,
+      authorizedAdminIds: request.authorizedAdminIds.filter((id) => id.trim()).map((id) => id.trim()),
     };
 
     const approvedCategory = findApprovedCategory(tournament.gameId, tournament.categoryId);
