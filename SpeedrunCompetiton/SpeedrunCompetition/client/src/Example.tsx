@@ -145,6 +145,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [notifications, setNotifications] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [createStep, setCreateStep] = useState(1);
 
   const [tournaments, setTournaments] = useState<TournamentItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -299,6 +300,7 @@ export default function App() {
     setCategoryId("");
     setStartsAt("");
     setCategories([]);
+    setCreateStep(1);
   }
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
@@ -675,76 +677,114 @@ export default function App() {
             <h2 id="modal-title">Créer un tournoi</h2>
 
             <form onSubmit={handleCreate} className="tournament-form">
-              <label>
-                Nom du tournoi
-                <input
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                  placeholder="Celeste Any% — Weekly"
-                  required
-                />
-              </label>
+              <div className="create-progress" aria-label={`Étape ${createStep} sur 3`}>
+                {[1, 2, 3].map((step) => (
+                  <div className={`create-progress-step ${createStep >= step ? "active" : ""}`} key={step}>
+                    <span>{step}</span>
+                    <small>{step === 1 ? "Jeu" : step === 2 ? "Catégorie" : "Détails"}</small>
+                  </div>
+                ))}
+              </div>
 
-              <label>
-                Jeu
-                <select
-                  value={gameId}
-                  onChange={(event) => void handleGameChange(event.target.value)}
-                  required
-                  disabled={loadingGames || saving}
-                >
-                  <option value="">
-                    {loadingGames ? "Chargement des jeux…" : "Choisir un jeu"}
-                  </option>
-                  {games.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {createStep === 1 && (
+                <div className="create-step">
+                  <div className="create-step-heading">
+                    <span>ÉTAPE 01</span>
+                    <h3>Quel jeu veux-tu mettre à l’honneur ?</h3>
+                    <p>Choisis d’abord le jeu. Nous afficherons uniquement ses catégories compatibles.</p>
+                  </div>
+                  <label>
+                    Jeu
+                    <select
+                      value={gameId}
+                      onChange={(event) => void handleGameChange(event.target.value)}
+                      required
+                      disabled={loadingGames || saving}
+                    >
+                      <option value="">{loadingGames ? "Chargement des jeux…" : "Sélectionner un jeu"}</option>
+                      {games.map((item) => (
+                        <option key={item.id} value={item.id}>{item.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {gameId && <div className="selection-summary"><Icon name="game" size={16}/><span><b>{game}</b><small>Jeu sélectionné</small></span></div>}
+                  <button className="primary modal-action" type="button" disabled={!gameId || loadingCategories} onClick={() => setCreateStep(2)}>
+                    Continuer vers les catégories <Icon name="arrow" size={16}/>
+                  </button>
+                </div>
+              )}
 
-              <label>
-                Catégorie
-                <select
-                  value={categoryId}
-                  onChange={(event) => handleCategoryChange(event.target.value)}
-                  required
-                  disabled={!gameId || loadingCategories || saving}
-                >
-                  <option value="">
-                    {loadingCategories
-                      ? "Chargement des catégories…"
-                      : "Choisir une catégorie"}
-                  </option>
-                  {categories.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {createStep === 2 && (
+                <div className="create-step">
+                  <div className="create-step-heading">
+                    <span>ÉTAPE 02 · {game.toUpperCase()}</span>
+                    <h3>Quelle catégorie ?</h3>
+                    <p>Les catégories proposées correspondent au jeu sélectionné.</p>
+                  </div>
+                  {loadingCategories ? <p className="empty">Chargement des catégories…</p> : (
+                    <div className="category-choice-list">
+                      {categories.map((item) => (
+                        <button
+                          className={`category-choice ${categoryId === item.id ? "selected" : ""}`}
+                          type="button"
+                          key={item.id}
+                          onClick={() => handleCategoryChange(item.id)}
+                        >
+                          <span className="category-choice-icon"><Icon name="trophy" size={17}/></span>
+                          <span><b>{item.name}</b><small>Catégorie officielle du catalogue</small></span>
+                          <span className="category-choice-check">{categoryId === item.id ? "✓" : ""}</span>
+                        </button>
+                      ))}
+                      {!categories.length && <p className="empty">Aucune catégorie approuvée pour ce jeu pour le moment.</p>}
+                    </div>
+                  )}
+                  <div className="create-step-actions">
+                    <button className="secondary-action" type="button" onClick={() => setCreateStep(1)}>Retour</button>
+                    <button className="primary" type="button" disabled={!categoryId} onClick={() => setCreateStep(3)}>
+                      Continuer <Icon name="arrow" size={16}/>
+                    </button>
+                  </div>
+                </div>
+              )}
 
-              <label>
-                Date et heure
-                <input
-                  type="datetime-local"
-                  value={startsAt}
-                  onChange={(event) => setStartsAt(event.target.value)}
-                  required
-                />
-              </label>
-
-              {error && <p className="empty" role="alert">{error}</p>}
-
-              <button
-                className="primary modal-action"
-                type="submit"
-                disabled={saving || loadingGames || loadingCategories}
-              >
-                {saving ? "Création…" : "Créer le tournoi"}
-              </button>
-            </form>
+              {createStep === 3 && (
+                <div className="create-step">
+                  <div className="create-step-heading">
+                    <span>ÉTAPE 03 · FINALISATION</span>
+                    <h3>Configure ton tournoi</h3>
+                    <p>Donne-lui un nom et définis sa date de lancement.</p>
+                  </div>
+                  <div className="selected-game-line"><Icon name="game" size={16}/><b>{game}</b><span>·</span>{category}<button type="button" onClick={() => setCreateStep(2)}>Modifier</button></div>
+                  <label>
+                    Nom du tournoi
+                    <input
+                      value={title}
+                      onChange={(event) => setTitle(event.target.value)}
+                      placeholder={`${game} — ${category} Weekly`}
+                      maxLength={80}
+                      required
+                    />
+                  </label>
+                  <label>
+                    Date et heure de début
+                    <input
+                      type="datetime-local"
+                      value={startsAt}
+                      onChange={(event) => setStartsAt(event.target.value)}
+                      required
+                    />
+                  </label>
+                  {error && <p className="form-error" role="alert">{error}</p>}
+                  <div className="create-step-actions">
+                    <button className="secondary-action" type="button" onClick={() => setCreateStep(2)} disabled={saving}>Retour</button>
+                    <button className="primary" type="submit" disabled={saving}>
+                      {saving ? "Création…" : "Créer le tournoi"} <Icon name="trophy" size={16}/>
+                    </button>
+                  </div>
+                </div>
+              )}
+              {error && createStep !== 3 && <p className="form-error" role="alert">{error}</p>}
+            </form>     </form>
           </section>
         </div>
       )}
