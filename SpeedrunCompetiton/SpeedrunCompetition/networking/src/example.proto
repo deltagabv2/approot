@@ -81,6 +81,9 @@ message TournamentCreateRequest {
 
   string gameId = 5;
   string categoryId = 6;
+  string endsAt = 7;
+  string description = 8;
+  string rules = 9;
 }
 
 message TournamentCreateResponse {
