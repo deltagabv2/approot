@@ -15,6 +15,8 @@ type TournamentItem = {
   startsAt: string;
   entrants: number;
   status: string;
+  gameId?: string;
+  categoryId?: string;
   endsAt?: string;
   description?: string;
   rules?: string;
@@ -165,6 +167,8 @@ export default function App() {
   const [runSaving, setRunSaving] = useState(false);
   const [moderatorIdsInput, setModeratorIdsInput] = useState("");
   const [endDateInput, setEndDateInput] = useState("");
+  const [descriptionInput, setDescriptionInput] = useState("");
+  const [rulesInput, setRulesInput] = useState("");
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [moderatorComment, setModeratorComment] = useState<Record<string, string>>({});
 
@@ -174,6 +178,9 @@ export default function App() {
   const [gameId, setGameId] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [startsAt, setStartsAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
+  const [description, setDescription] = useState("");
+  const [rules, setRules] = useState("");
 
   const [games, setGames] = useState<GameOption[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
@@ -269,6 +276,8 @@ export default function App() {
     setRunMessage("");
     setModeratorIdsInput((tournament.authorizedAdminIds ?? []).join(", "));
     setEndDateInput(tournament.endsAt ? new Date(tournament.endsAt).toISOString().slice(0, 16) : "");
+    setDescriptionInput(tournament.description ?? "");
+    setRulesInput(tournament.rules ?? "");
     try {
       const response = await runServiceClient.listByTournament({ tournamentId: tournament.id });
       setApprovedRuns(response.submissions);
@@ -331,8 +340,8 @@ export default function App() {
         gameId: selectedTournament.gameId ?? "",
         categoryId: selectedTournament.categoryId ?? "",
         endsAt: endDateInput ? new Date(endDateInput).toISOString() : "",
-        description: selectedTournament.description ?? "",
-        rules: selectedTournament.rules ?? "",
+        description: descriptionInput,
+        rules: rulesInput,
         authorizedAdminIds: moderatorIdsInput.split(",").map((id) => id.trim()).filter(Boolean),
       });
       setSelectedTournament(updated.tournament);
@@ -398,6 +407,9 @@ export default function App() {
     setGameId("");
     setCategoryId("");
     setStartsAt("");
+    setEndsAt("");
+    setDescription("");
+    setRules("");
     setCategories([]);
     setCreateStep(1);
   }
@@ -431,6 +443,11 @@ export default function App() {
       return;
     }
 
+    if (endsAt && new Date(endsAt).getTime() <= date.getTime()) {
+      setError("La date de fin doit être postérieure à la date de début.");
+      return;
+    }
+
     try {
       setSaving(true);
       setError("");
@@ -442,6 +459,9 @@ export default function App() {
         startsAt: date.toISOString(),
         gameId,
         categoryId,
+        endsAt: endsAt ? new Date(endsAt).toISOString() : "",
+        description: description.trim(),
+        rules: rules.trim(),
       });
 
       resetCreateForm();
@@ -794,6 +814,8 @@ export default function App() {
               <p className="detail-help">Les identifiants ajoutés ici pourront modérer les runs de ce tournoi, même si ces personnes participent elles-mêmes à la compétition. Seul un administrateur de la communauté peut modifier cette liste et les dates.</p>
               <form className="detail-form settings-form" onSubmit={saveTournamentSettings}>
                 <label>Date et heure de fin<input type="datetime-local" value={endDateInput} onChange={(e) => setEndDateInput(e.target.value)} /></label>
+                <label>Description<textarea rows={2} value={descriptionInput} onChange={(e) => setDescriptionInput(e.target.value)} /></label>
+                <label>Règlement<textarea rows={4} value={rulesInput} onChange={(e) => setRulesInput(e.target.value)} /></label>
                 <label>Identifiants Root des modérateurs autorisés<textarea rows={3} value={moderatorIdsInput} onChange={(e) => setModeratorIdsInput(e.target.value)} placeholder="user-id-1, user-id-2" /></label>
                 <button className="primary" type="submit" disabled={settingsSaving}>{settingsSaving ? "Enregistrement…" : "Enregistrer les paramètres"}</button>
               </form>
@@ -941,6 +963,9 @@ export default function App() {
                       required
                     />
                   </label>
+                  <label>Date et heure de fin (facultatif)<input type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} /></label>
+                  <label>Description<textarea rows={2} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Présente le défi aux participants…" /></label>
+                  <label>Règlement<textarea rows={3} value={rules} onChange={(event) => setRules(event.target.value)} placeholder="Règles, glitches autorisés, paramètres…" /></label>
                   {error && <p className="form-error" role="alert">{error}</p>}
                   <div className="create-step-actions">
                     <button className="secondary-action" type="button" onClick={() => setCreateStep(2)} disabled={saving}>Retour</button>
