@@ -489,7 +489,8 @@ export default function App() {
       await loadTournaments();
     } catch (err) {
       console.error("Erreur de création du tournoi :", err);
-      setError("La création a échoué. Vérifie la connexion au serveur et le catalogue.");
+      const detail = err instanceof Error ? err.message : String(err);
+      setError(detail ? `Création impossible : ${detail}` : "La création a échoué. Vérifie la connexion au serveur et le catalogue.");
     } finally {
       setSaving(false);
     }
