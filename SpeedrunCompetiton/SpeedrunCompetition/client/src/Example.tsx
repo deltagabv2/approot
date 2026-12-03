@@ -3,6 +3,7 @@ import {
   tournamentServiceClient,
   TournamentServiceClientEvent,
   catalogServiceClient,
+  runServiceClient,
 } from "@speedruncompetition/gen-client";
 import "./App.css";
 
@@ -14,6 +15,12 @@ type TournamentItem = {
   startsAt: string;
   entrants: number;
   status: string;
+  gameId?: string;
+  categoryId?: string;
+  endsAt?: string;
+  description?: string;
+  rules?: string;
+  authorizedAdminIds?: string[];
 };
 
 type GameOption = {
@@ -30,6 +37,15 @@ type CategoryOption = {
 type IconName =
   | "grid" | "trophy" | "chart" | "game" | "bell" | "search"
   | "plus" | "arrow" | "clock" | "users" | "zap" | "calendar" | "more";
+
+function runTimeToMilliseconds(value: string): number {
+  const parts = value.split(":").map(Number);
+  if (parts.some((part) => !Number.isFinite(part))) return Number.MAX_SAFE_INTEGER;
+  const seconds = parts.pop() ?? 0;
+  const minutes = parts.pop() ?? 0;
+  const hours = parts.pop() ?? 0;
+  return ((hours * 60 + minutes) * 60 + seconds) * 1000;
+}
 
 function formatTournamentDate(value: string): string {
   if (!value) return "Date à confirmer";
@@ -151,6 +167,19 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [selectedTournament, setSelectedTournament] = useState<TournamentItem | null>(null);
+  const [approvedRuns, setApprovedRuns] = useState<any[]>([]);
+  const [pendingRuns, setPendingRuns] = useState<any[]>([]);
+  const [runTime, setRunTime] = useState("");
+  const [runVideoUrl, setRunVideoUrl] = useState("");
+  const [runMessage, setRunMessage] = useState("");
+  const [runSaving, setRunSaving] = useState(false);
+  const [moderatorIdsInput, setModeratorIdsInput] = useState("");
+  const [endDateInput, setEndDateInput] = useState("");
+  const [descriptionInput, setDescriptionInput] = useState("");
+  const [rulesInput, setRulesInput] = useState("");
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [moderatorComment, setModeratorComment] = useState<Record<string, string>>({});
 
   const [title, setTitle] = useState("");
   const [game, setGame] = useState("");
@@ -158,6 +187,9 @@ export default function App() {
   const [gameId, setGameId] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [startsAt, setStartsAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
+  const [description, setDescription] = useState("");
+  const [rules, setRules] = useState("");
 
   const [games, setGames] = useState<GameOption[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
@@ -247,6 +279,97 @@ export default function App() {
     };
   }, []);
 
+  async function openTournament(tournament: TournamentItem) {
+    setSelectedTournament(tournament);
+    setSection("Détail tournoi");
+    setRunMessage("");
+    setModeratorIdsInput((tournament.authorizedAdminIds ?? []).join(", "));
+    setEndDateInput(tournament.endsAt ? new Date(tournament.endsAt).toISOString().slice(0, 16) : "");
+    setDescriptionInput(tournament.description ?? "");
+    setRulesInput(tournament.rules ?? "");
+    try {
+      const response = await runServiceClient.listByTournament({ tournamentId: tournament.id });
+      setApprovedRuns(response.submissions);
+    } catch (err) {
+      console.error("Erreur de chargement du classement :", err);
+      setApprovedRuns([]);
+    }
+    try {
+      const response = await runServiceClient.listPending({ tournamentId: tournament.id });
+      setPendingRuns(response.submissions);
+    } catch {
+      setPendingRuns([]);
+    }
+  }
+
+  async function submitRun(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedTournament) return;
+    try {
+      setRunSaving(true);
+      setRunMessage("");
+      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim() });
+      setRunTime("");
+      setRunVideoUrl("");
+      setRunMessage("Run envoyée ! Elle apparaîtra dans le classement après validation.");
+      const pendingResponse = await runServiceClient.listPending({ tournamentId: selectedTournament.id }).catch(() => ({ submissions: [] }));
+      setPendingRuns(pendingResponse.submissions);
+      await loadTournaments();
+      const refreshed = await tournamentServiceClient.list({});
+      const currentTournament = refreshed.tournaments.find((item) => item.id === selectedTournament.id);
+      if (currentTournament) setSelectedTournament(currentTournament);
+    } catch (err) {
+      console.error("Erreur d'envoi de la run :", err);
+      setRunMessage("Impossible d'envoyer la run. Vérifie le format du temps et le lien YouTube.");
+    } finally {
+      setRunSaving(false);
+    }
+  }
+
+  async function reviewRun(submissionId: string, approved: boolean) {
+    if (!selectedTournament) return;
+    try {
+      await runServiceClient.review({ submissionId, approved, moderatorComment: moderatorComment[submissionId] ?? "" });
+      setPendingRuns((current) => current.filter((item) => item.id !== submissionId));
+      if (approved) {
+        const response = await runServiceClient.listByTournament({ tournamentId: selectedTournament.id });
+        setApprovedRuns(response.submissions);
+      }
+    } catch (err) {
+      console.error("Erreur de modération :", err);
+      setRunMessage("Action refusée : vérifie que ton compte est administrateur ou modérateur de ce tournoi.");
+    }
+  }
+
+  async function saveTournamentSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedTournament) return;
+    try {
+      setSettingsSaving(true);
+      const updated = await tournamentServiceClient.update({
+        id: selectedTournament.id,
+        title: selectedTournament.title,
+        game: selectedTournament.game,
+        category: selectedTournament.category,
+        startsAt: selectedTournament.startsAt,
+        gameId: selectedTournament.gameId ?? "",
+        categoryId: selectedTournament.categoryId ?? "",
+        endsAt: endDateInput ? new Date(endDateInput).toISOString() : "",
+        description: descriptionInput,
+        rules: rulesInput,
+        authorizedAdminIds: moderatorIdsInput.split(",").map((id) => id.trim()).filter(Boolean),
+      });
+      setSelectedTournament(updated.tournament);
+      setTournaments((current) => current.map((item) => item.id === updated.tournament.id ? updated.tournament : item));
+      setRunMessage("Paramètres du tournoi enregistrés.");
+    } catch (err) {
+      console.error("Erreur de mise à jour :", err);
+      setRunMessage("Impossible d'enregistrer les paramètres. Cette action nécessite les droits administrateur.");
+    } finally {
+      setSettingsSaving(false);
+    }
+  }
+
   const visibleTournaments = tournaments.filter((t) =>
     `${t.title} ${t.game} ${t.category}`
       .toLowerCase()
@@ -299,6 +422,9 @@ export default function App() {
     setGameId("");
     setCategoryId("");
     setStartsAt("");
+    setEndsAt("");
+    setDescription("");
+    setRules("");
     setCategories([]);
     setCreateStep(1);
   }
@@ -332,6 +458,11 @@ export default function App() {
       return;
     }
 
+    if (endsAt && new Date(endsAt).getTime() <= date.getTime()) {
+      setError("La date de fin doit être postérieure à la date de début.");
+      return;
+    }
+
     try {
       setSaving(true);
       setError("");
@@ -343,6 +474,9 @@ export default function App() {
         startsAt: date.toISOString(),
         gameId,
         categoryId,
+        endsAt: endsAt ? new Date(endsAt).toISOString() : "",
+        description: description.trim(),
+        rules: rules.trim(),
       });
 
       resetCreateForm();
@@ -524,7 +658,7 @@ export default function App() {
                         .toUpperCase();
 
                       return (
-                        <div className="tournament" key={t.id}>
+                        <button className="tournament tournament-open" key={t.id} onClick={() => void openTournament(t)}>
                           <div className="game-icon purple">{code}</div>
                           <div className="tournament-info">
                             <b>{t.title}</b>
@@ -540,7 +674,8 @@ export default function App() {
                           <div className="entrants">
                             <Icon name="users" size={15}/><b>{t.entrants}</b>
                           </div>
-                        </div>
+                          <Icon name="arrow" size={16}/>
+                        </button>
                       );
                     })
                   ) : (
@@ -633,6 +768,73 @@ export default function App() {
               <span>SpeedrunApp <b>·</b> Communauté, compétition, records.</span>
               <span>Fait pour les chasseurs de PB <em>♥</em></span>
             </footer>
+          </div>
+        ) : section === "Détail tournoi" && selectedTournament ? (
+          <div className="page tournament-detail-page">
+            <button className="link-btn" onClick={() => setSection("Tournois")}>← Retour aux tournois</button>
+            <section className="tournament-hero panel">
+              <div className="eyebrow"><i/> TOURNOI COMMUNAUTAIRE · {selectedTournament.status}</div>
+              <h1>{selectedTournament.title}</h1>
+              <p>{selectedTournament.game} <span>·</span> {selectedTournament.category}</p>
+              {selectedTournament.description && <p>{selectedTournament.description}</p>}
+              <div className="detail-dates">
+                <span><Icon name="calendar" size={15}/> Début : {formatTournamentDate(selectedTournament.startsAt)}</span>
+                <span><Icon name="clock" size={15}/> Fin : {selectedTournament.endsAt ? formatTournamentDate(selectedTournament.endsAt) : "Non définie"}</span>
+                <span><Icon name="users" size={15}/> {selectedTournament.entrants} participant(s)</span>
+              </div>
+            </section>
+            <section className="detail-grid">
+              <article className="panel">
+                <div className="panel-head"><div><div className="kicker">PARTICIPATION</div><h2>Soumettre une run</h2></div></div>
+                <p className="detail-help">Entre ton meilleur temps et ajoute une preuve vidéo YouTube. La run sera vérifiée par un modérateur avant d'être classée.</p>
+                <form className="detail-form" onSubmit={submitRun}>
+                  <label>Temps réalisé<input value={runTime} onChange={(e) => setRunTime(e.target.value)} placeholder="12:34.567" required /></label>
+                  <label>Vidéo YouTube<input type="url" value={runVideoUrl} onChange={(e) => setRunVideoUrl(e.target.value)} placeholder="https://youtu.be/..." required /></label>
+                  <button className="primary" type="submit" disabled={runSaving}>{runSaving ? "Envoi…" : "Envoyer ma run"} <Icon name="arrow" size={16}/></button>
+                </form>
+                {runMessage && <p className="detail-feedback" role="status">{runMessage}</p>}
+              </article>
+              <article className="panel">
+                <div className="panel-head"><div><div className="kicker">RÈGLEMENT</div><h2>Règles du tournoi</h2></div></div>
+                <p className="rules-copy">{selectedTournament.rules || "Aucun règlement personnalisé n'a été ajouté. Les runs doivent respecter les règles de la catégorie sélectionnée."}</p>
+                <div className="detail-info-row"><span>Catégorie</span><b>{selectedTournament.category}</b></div>
+                <div className="detail-info-row"><span>Preuve requise</span><b>Vidéo YouTube</b></div>
+                <div className="detail-info-row"><span>Validation</span><b>Modération humaine</b></div>
+              </article>
+            </section>
+            <section className="panel leaderboard detail-leaderboard">
+              <div className="panel-head"><div><div className="kicker">MEILLEURS TEMPS VALIDÉS</div><h2>Classement du tournoi</h2></div><span className="live"><i/> ACTUALISÉ</span></div>
+              {approvedRuns.length ? (
+                <div className="detail-run-list">
+                  {[...approvedRuns].sort((a, b) => runTimeToMilliseconds(a.time) - runTimeToMilliseconds(b.time)).map((run, index) => (
+                    <div className="detail-run-row" key={run.id}>
+                      <b className="detail-rank">#{index + 1}</b><span className="detail-run-user">{run.userId}</span><strong>{run.time}</strong><a href={run.videoUrl} target="_blank" rel="noreferrer">Voir la preuve ↗</a>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="empty">Aucune run validée pour le moment. Sois le premier à entrer dans le classement !</p>}
+            </section>
+            <section className="panel">
+              <div className="panel-head"><div><div className="kicker">MODÉRATION</div><h2>Soumissions en attente</h2></div><span className="panel-count">{pendingRuns.length}</span></div>
+              {pendingRuns.length ? pendingRuns.map((run) => (
+                <div className="pending-run" key={run.id}>
+                  <div><b>{run.userId}</b><span>{run.time} · <a href={run.videoUrl} target="_blank" rel="noreferrer">Ouvrir la vidéo ↗</a></span></div>
+                  <input aria-label="Commentaire de modération" value={moderatorComment[run.id] ?? ""} onChange={(e) => setModeratorComment((current) => ({ ...current, [run.id]: e.target.value }))} placeholder="Commentaire (facultatif)" />
+                  <div className="pending-actions"><button className="secondary-action" onClick={() => void reviewRun(run.id, false)}>Refuser</button><button className="primary" onClick={() => void reviewRun(run.id, true)}>Valider</button></div>
+                </div>
+              )) : <p className="empty">Aucune soumission en attente, ou tu n'as pas les droits de modération sur ce tournoi.</p>}
+            </section>
+            <section className="panel">
+              <div className="panel-head"><div><div className="kicker">ADMINISTRATION</div><h2>Paramètres du tournoi</h2></div></div>
+              <p className="detail-help">Les identifiants ajoutés ici pourront modérer les runs de ce tournoi, même si ces personnes participent elles-mêmes à la compétition. Seul un administrateur de la communauté peut modifier cette liste et les dates.</p>
+              <form className="detail-form settings-form" onSubmit={saveTournamentSettings}>
+                <label>Date et heure de fin<input type="datetime-local" value={endDateInput} onChange={(e) => setEndDateInput(e.target.value)} /></label>
+                <label>Description<textarea rows={2} value={descriptionInput} onChange={(e) => setDescriptionInput(e.target.value)} /></label>
+                <label>Règlement<textarea rows={4} value={rulesInput} onChange={(e) => setRulesInput(e.target.value)} /></label>
+                <label>Identifiants Root des modérateurs autorisés<textarea rows={3} value={moderatorIdsInput} onChange={(e) => setModeratorIdsInput(e.target.value)} placeholder="user-id-1, user-id-2" /></label>
+                <button className="primary" type="submit" disabled={settingsSaving}>{settingsSaving ? "Enregistrement…" : "Enregistrer les paramètres"}</button>
+              </form>
+            </section>
           </div>
         ) : (
           <div className="page placeholder-page">
@@ -776,6 +978,9 @@ export default function App() {
                       required
                     />
                   </label>
+                  <label>Date et heure de fin (facultatif)<input type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} /></label>
+                  <label>Description<textarea rows={2} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Présente le défi aux participants…" /></label>
+                  <label>Règlement<textarea rows={3} value={rules} onChange={(event) => setRules(event.target.value)} placeholder="Règles, glitches autorisés, paramètres…" /></label>
                   {error && <p className="form-error" role="alert">{error}</p>}
                   <div className="create-step-actions">
                     <button className="secondary-action" type="button" onClick={() => setCreateStep(2)} disabled={saving}>Retour</button>
@@ -786,7 +991,7 @@ export default function App() {
                 </div>
               )}
               {error && createStep !== 3 && <p className="form-error" role="alert">{error}</p>}
-            </form>     </form>
+            </form>
           </section>
         </div>
       )}
