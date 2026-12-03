@@ -10,7 +10,7 @@ import {
 } from "@speedruncompetition/gen-shared";
 import { RunServiceBase } from "@speedruncompetition/gen-server";
 import { listRuns, saveRun, updateRun } from "./runRepository";
-import { listTournaments } from "./tournamentRepository";
+import { listTournaments, updateTournament } from "./tournamentRepository";
 import { requireAdmin, requireTournamentModerator } from "./adminAccess";
 
 function isYoutubeUrl(value: string): boolean {
@@ -47,7 +47,11 @@ export class RunService extends RunServiceBase {
       reviewerId: "",
       moderatorComment: "",
     };
+    const alreadyEntered = (await listRuns()).some((run) => run.tournamentId === tournament.id && run.userId === client.userId);
     await saveRun(submission);
+    if (!alreadyEntered) {
+      await updateTournament({ ...tournament, entrants: tournament.entrants + 1 });
+    }
     return { submission };
   }
 
@@ -80,7 +84,6 @@ export class RunService extends RunServiceBase {
     const tournament = (await listTournaments()).find((item) => item.id === existing.tournamentId);
     if (!tournament) throw new Error("Tournoi introuvable.");
     requireTournamentModerator(client, tournament.authorizedAdminIds ?? []);
-    if (!existing) throw new Error("Soumission introuvable.");
     if (existing.status !== "pending") throw new Error("Cette run a déjà été modérée.");
 
     const updated: RunSubmission = {
