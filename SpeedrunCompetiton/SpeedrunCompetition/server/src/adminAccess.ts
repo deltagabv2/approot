@@ -1,12 +1,10 @@
 import {
   Client,
   CommunityEvent,
-  GlobalSettingsEvent,
   ReadOnlyMemberGroup,
-  RootAppStartState,
   UserGuid,
+  rootServer,
 } from "@rootsdk/server-app";
-import { rootServer } from "@rootsdk/server-app";
 
 let communityOwnerId: UserGuid | undefined;
 
@@ -21,25 +19,17 @@ function readAdmins(): ReadOnlyMemberGroup | undefined {
  * Additional administrators can be selected in the app's Root settings.
  * No community role or server environment variable is required for the owner.
  */
-export async function configureAdminAccess(
-  state: RootAppStartState,
-): Promise<void> {
+export async function configureAdminAccess(): Promise<void> {
   const community = await rootServer.community.communities.get();
   communityOwnerId = community.ownerUserId;
 
-  // Keep the owner permission correct if community ownership is transferred.
+  // Keep owner permissions correct if community ownership is transferred.
   rootServer.community.communities.on(
     CommunityEvent.CommunityEdited,
     (event) => {
       communityOwnerId = event.ownerUserId;
     },
   );
-
-  // The selected users/roles are read live by readAdmins(), so settings
-  // changes take effect immediately without restarting the app.
-  state.globalSettings?.on(GlobalSettingsEvent.Update, () => {
-    // Intentionally empty: readAdmins() always reads the latest SDK settings.
-  });
 }
 
 export async function isCommunityAdmin(client: Client): Promise<boolean> {
