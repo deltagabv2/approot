@@ -38,6 +38,15 @@ type IconName =
   | "grid" | "trophy" | "chart" | "game" | "bell" | "search"
   | "plus" | "arrow" | "clock" | "users" | "zap" | "calendar" | "more";
 
+function runTimeToMilliseconds(value: string): number {
+  const parts = value.split(":").map(Number);
+  if (parts.some((part) => !Number.isFinite(part))) return Number.MAX_SAFE_INTEGER;
+  const seconds = parts.pop() ?? 0;
+  const minutes = parts.pop() ?? 0;
+  const hours = parts.pop() ?? 0;
+  return ((hours * 60 + minutes) * 60 + seconds) * 1000;
+}
+
 function formatTournamentDate(value: string): string {
   if (!value) return "Date à confirmer";
 
@@ -303,6 +312,10 @@ export default function App() {
       setRunTime("");
       setRunVideoUrl("");
       setRunMessage("Run envoyée ! Elle apparaîtra dans le classement après validation.");
+      await loadTournaments();
+      const refreshed = await tournamentServiceClient.list({});
+      const currentTournament = refreshed.tournaments.find((item) => item.id === selectedTournament.id);
+      if (currentTournament) setSelectedTournament(currentTournament);
     } catch (err) {
       console.error("Erreur d'envoi de la run :", err);
       setRunMessage("Impossible d'envoyer la run. Vérifie le format du temps et le lien YouTube.");
@@ -791,7 +804,7 @@ export default function App() {
               <div className="panel-head"><div><div className="kicker">MEILLEURS TEMPS VALIDÉS</div><h2>Classement du tournoi</h2></div><span className="live"><i/> ACTUALISÉ</span></div>
               {approvedRuns.length ? (
                 <div className="detail-run-list">
-                  {[...approvedRuns].sort((a, b) => a.time.localeCompare(b.time)).map((run, index) => (
+                  {[...approvedRuns].sort((a, b) => runTimeToMilliseconds(a.time) - runTimeToMilliseconds(b.time)).map((run, index) => (
                     <div className="detail-run-row" key={run.id}>
                       <b className="detail-rank">#{index + 1}</b><span className="detail-run-user">{run.userId}</span><strong>{run.time}</strong><a href={run.videoUrl} target="_blank" rel="noreferrer">Voir la preuve ↗</a>
                     </div>
