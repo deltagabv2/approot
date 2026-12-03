@@ -1,4 +1,4 @@
-import { CategoryListRequest, CategoryListResponse, GameListRequest, GameListResponse, ProposalCreateRequest, ProposalCreateResponse, ProposalCreatedEvent, ProposalListRequest, ProposalListResponse, TournamentCreateRequest, TournamentCreateResponse, TournamentCreatedEvent, TournamentDeleteRequest, TournamentDeleteResponse, TournamentListRequest, TournamentListResponse, TournamentUpdateRequest, TournamentUpdateResponse } from "@speedruncompetition/gen-shared";
+import { CategoryListRequest, CategoryListResponse, GameListRequest, GameListResponse, ProposalCreateRequest, ProposalCreateResponse, ProposalCreatedEvent, ProposalListRequest, ProposalListResponse, RunListRequest, RunListResponse, RunReviewRequest, RunReviewResponse, RunSubmitRequest, RunSubmitResponse, TournamentCreateRequest, TournamentCreateResponse, TournamentCreatedEvent, TournamentDeleteRequest, TournamentDeleteResponse, TournamentListRequest, TournamentListResponse, TournamentUpdateRequest, TournamentUpdateResponse } from "@speedruncompetition/gen-shared";
 import { RootClientService, TypedEventEmitter } from "@rootsdk/client-app";
 export declare class CatalogServiceClient {
     get ClientServiceName(): string;
@@ -39,4 +39,13 @@ export declare class ProposalServiceClient extends ProposalServiceClient_base im
     private __register;
 }
 export declare const proposalServiceClient: ProposalServiceClient;
+export declare class RunServiceClient {
+    get ClientServiceName(): string;
+    submit(request: RunSubmitRequest): Promise<RunSubmitResponse>;
+    listByTournament(request: RunListRequest): Promise<RunListResponse>;
+    listPending(request: RunListRequest): Promise<RunListResponse>;
+    review(request: RunReviewRequest): Promise<RunReviewResponse>;
+    private __register;
+}
+export declare const runServiceClient: RunServiceClient;
 export {};

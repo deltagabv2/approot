@@ -61,6 +61,10 @@ message Tournament {
   // Identifiants du catalogue officiel
   string gameId = 8;
   string categoryId = 9;
+  string endsAt = 10;
+  string description = 11;
+  string rules = 12;
+  repeated string authorizedAdminIds = 13;
 }
 
 message TournamentListRequest {}
@@ -77,6 +81,9 @@ message TournamentCreateRequest {
 
   string gameId = 5;
   string categoryId = 6;
+  string endsAt = 7;
+  string description = 8;
+  string rules = 9;
 }
 
 message TournamentCreateResponse {
@@ -91,6 +98,10 @@ message TournamentUpdateRequest {
   string startsAt = 5;
   string gameId = 6;
   string categoryId = 7;
+  string endsAt = 8;
+  string description = 9;
+  string rules = 10;
+  repeated string authorizedAdminIds = 11;
 }
 
 message TournamentUpdateResponse {

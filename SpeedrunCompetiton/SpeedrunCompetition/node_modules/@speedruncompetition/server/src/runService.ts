@@ -10,8 +10,8 @@ import {
 } from "@speedruncompetition/gen-shared";
 import { RunServiceBase } from "@speedruncompetition/gen-server";
 import { listRuns, saveRun, updateRun } from "./runRepository";
-import { listTournaments } from "./tournamentRepository";
-import { requireAdmin } from "./adminAccess";
+import { listTournaments, updateTournament } from "./tournamentRepository";
+import { requireAdmin, requireTournamentModerator } from "./adminAccess";
 
 function isYoutubeUrl(value: string): boolean {
   try {
@@ -27,10 +27,20 @@ function isValidRunTime(value: string): boolean {
   return /^(?:\d{1,3}:)?[0-5]?\d:[0-5]\d(?:\.\d{1,3})?$/.test(value);
 }
 
+function runTimeMilliseconds(value: string): number {
+  const parts = value.split(":").map(Number);
+  const seconds = parts.pop() ?? 0;
+  const minutes = parts.pop() ?? 0;
+  const hours = parts.pop() ?? 0;
+  return ((hours * 60 + minutes) * 60 + seconds) * 1000;
+}
+
 export class RunService extends RunServiceBase {
   async submit(request: RunSubmitRequest, client: Client): Promise<RunSubmitResponse> {
     const tournament = (await listTournaments()).find((item) => item.id === request.tournamentId);
     if (!tournament) throw new Error("Tournoi introuvable.");
+    if (Date.now() < Date.parse(tournament.startsAt)) throw new Error("Les soumissions ouvriront à la date de début du tournoi.");
+    if (tournament.endsAt && Date.now() > Date.parse(tournament.endsAt)) throw new Error("La période de soumission de ce tournoi est terminée.");
     if (!isValidRunTime(request.time)) throw new Error("Format du temps invalide (ex. 12:34.567).");
     if (!isYoutubeUrl(request.videoUrl)) throw new Error("Ajoute un lien vidéo YouTube valide en HTTPS.");
 
@@ -46,31 +56,53 @@ export class RunService extends RunServiceBase {
       reviewerId: "",
       moderatorComment: "",
     };
+    const alreadyEntered = (await listRuns()).some((run) => run.tournamentId === tournament.id && run.userId === client.userId);
     await saveRun(submission);
+    if (!alreadyEntered) {
+      await updateTournament({ ...tournament, entrants: tournament.entrants + 1 });
+    }
     return { submission };
   }
 
   async listByTournament(request: RunListRequest, _client: Client): Promise<RunListResponse> {
+    const approved = (await listRuns()).filter(
+      (item) => item.tournamentId === request.tournamentId && item.status === "approved",
+    );
+    const bestByRunner = new Map<string, RunSubmission>();
+    for (const run of approved) {
+      const current = bestByRunner.get(run.userId);
+      if (!current || runTimeMilliseconds(run.time) < runTimeMilliseconds(current.time)) {
+        bestByRunner.set(run.userId, run);
+      }
+    }
     return {
-      submissions: (await listRuns()).filter(
-        (item) => item.tournamentId === request.tournamentId && item.status === "approved",
+      submissions: [...bestByRunner.values()].sort(
+        (a, b) => runTimeMilliseconds(a.time) - runTimeMilliseconds(b.time),
       ),
     };
   }
 
   async listPending(request: RunListRequest, client: Client): Promise<RunListResponse> {
-    requireAdmin(client);
+    const tournaments = await listTournaments();
+    const runs = await listRuns();
+    if (!request.tournamentId) {
+      requireAdmin(client);
+      return { submissions: runs.filter((item) => item.status === "pending") };
+    }
+    const tournament = tournaments.find((item) => item.id === request.tournamentId);
+    if (!tournament) throw new Error("Tournoi introuvable.");
+    requireTournamentModerator(client, tournament.authorizedAdminIds ?? []);
     return {
-      submissions: (await listRuns()).filter(
-        (item) => (!request.tournamentId || item.tournamentId === request.tournamentId) && item.status === "pending",
-      ),
+      submissions: runs.filter((item) => item.tournamentId === request.tournamentId && item.status === "pending"),
     };
   }
 
   async review(request: RunReviewRequest, client: Client): Promise<RunReviewResponse> {
-    requireAdmin(client);
     const existing = (await listRuns()).find((item) => item.id === request.submissionId);
     if (!existing) throw new Error("Soumission introuvable.");
+    const tournament = (await listTournaments()).find((item) => item.id === existing.tournamentId);
+    if (!tournament) throw new Error("Tournoi introuvable.");
+    requireTournamentModerator(client, tournament.authorizedAdminIds ?? []);
     if (existing.status !== "pending") throw new Error("Cette run a déjà été modérée.");
 
     const updated: RunSubmission = {

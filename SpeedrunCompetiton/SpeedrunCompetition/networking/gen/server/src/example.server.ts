@@ -12,6 +12,12 @@ import {
 	ProposalCreatedEvent,
 	ProposalListRequest,
 	ProposalListResponse,
+	RunListRequest,
+	RunListResponse,
+	RunReviewRequest,
+	RunReviewResponse,
+	RunSubmitRequest,
+	RunSubmitResponse,
 	TournamentCreateRequest,
 	TournamentCreateResponse,
 	TournamentCreatedEvent,
@@ -152,6 +158,53 @@ export abstract class ProposalServiceBase implements RootServerService {
 
 	public get ServerServiceName(): string {
 		return "ProposalService";
+	}
+
+}
+
+export abstract class RunServiceBase implements RootServerService {
+	abstract submit(request: RunSubmitRequest, client: Client): Promise<RunSubmitResponse>;
+	abstract listByTournament(request: RunListRequest, client: Client): Promise<RunListResponse>;
+	abstract listPending(request: RunListRequest, client: Client): Promise<RunListResponse>;
+	abstract review(request: RunReviewRequest, client: Client): Promise<RunReviewResponse>;
+
+	private __register(): UntypedServerMethodDefinition[] {
+		return [	{
+			serviceName: 'RunService',
+			methodName: 'Submit',
+			funct: (e: RunSubmitRequest, c: Client) => { return this.submit(e, c) },
+			path: '/.RunService/Submit',
+			requestDeserialize: bytes => RunSubmitRequest.fromBinary(bytes),
+			responseSerialize: value => RunSubmitResponse.toBinary(value)
+		},
+		{
+			serviceName: 'RunService',
+			methodName: 'ListByTournament',
+			funct: (e: RunListRequest, c: Client) => { return this.listByTournament(e, c) },
+			path: '/.RunService/ListByTournament',
+			requestDeserialize: bytes => RunListRequest.fromBinary(bytes),
+			responseSerialize: value => RunListResponse.toBinary(value)
+		},
+		{
+			serviceName: 'RunService',
+			methodName: 'ListPending',
+			funct: (e: RunListRequest, c: Client) => { return this.listPending(e, c) },
+			path: '/.RunService/ListPending',
+			requestDeserialize: bytes => RunListRequest.fromBinary(bytes),
+			responseSerialize: value => RunListResponse.toBinary(value)
+		},
+		{
+			serviceName: 'RunService',
+			methodName: 'Review',
+			funct: (e: RunReviewRequest, c: Client) => { return this.review(e, c) },
+			path: '/.RunService/Review',
+			requestDeserialize: bytes => RunReviewRequest.fromBinary(bytes),
+			responseSerialize: value => RunReviewResponse.toBinary(value)
+		},
+	]}
+
+	public get ServerServiceName(): string {
+		return "RunService";
 	}
 
 }

@@ -136,6 +136,22 @@ export interface Tournament {
      * @generated from protobuf field: string categoryId = 9
      */
     categoryId: string;
+    /**
+     * @generated from protobuf field: string endsAt = 10
+     */
+    endsAt: string;
+    /**
+     * @generated from protobuf field: string description = 11
+     */
+    description: string;
+    /**
+     * @generated from protobuf field: string rules = 12
+     */
+    rules: string;
+    /**
+     * @generated from protobuf field: repeated string authorizedAdminIds = 13
+     */
+    authorizedAdminIds: string[];
 }
 /**
  * @generated from protobuf message TournamentListRequest
@@ -179,6 +195,18 @@ export interface TournamentCreateRequest {
      * @generated from protobuf field: string categoryId = 6
      */
     categoryId: string;
+    /**
+     * @generated from protobuf field: string endsAt = 7
+     */
+    endsAt: string;
+    /**
+     * @generated from protobuf field: string description = 8
+     */
+    description: string;
+    /**
+     * @generated from protobuf field: string rules = 9
+     */
+    rules: string;
 }
 /**
  * @generated from protobuf message TournamentCreateResponse
@@ -221,6 +249,22 @@ export interface TournamentUpdateRequest {
      * @generated from protobuf field: string categoryId = 7
      */
     categoryId: string;
+    /**
+     * @generated from protobuf field: string endsAt = 8
+     */
+    endsAt: string;
+    /**
+     * @generated from protobuf field: string description = 9
+     */
+    description: string;
+    /**
+     * @generated from protobuf field: string rules = 10
+     */
+    rules: string;
+    /**
+     * @generated from protobuf field: repeated string authorizedAdminIds = 11
+     */
+    authorizedAdminIds: string[];
 }
 /**
  * @generated from protobuf message TournamentUpdateResponse
@@ -347,6 +391,121 @@ export interface ProposalCreatedEvent {
      * @generated from protobuf field: CatalogProposal proposal = 1
      */
     proposal?: CatalogProposal;
+}
+/**
+ * @generated from protobuf message RunSubmission
+ */
+export interface RunSubmission {
+    /**
+     * @generated from protobuf field: string id = 1
+     */
+    id: string;
+    /**
+     * @generated from protobuf field: string tournamentId = 2
+     */
+    tournamentId: string;
+    /**
+     * @generated from protobuf field: string userId = 3
+     */
+    userId: string;
+    /**
+     * @generated from protobuf field: string time = 4
+     */
+    time: string;
+    /**
+     * @generated from protobuf field: string videoUrl = 5
+     */
+    videoUrl: string;
+    /**
+     * @generated from protobuf field: string status = 6
+     */
+    status: string;
+    /**
+     * @generated from protobuf field: string submittedAt = 7
+     */
+    submittedAt: string;
+    /**
+     * @generated from protobuf field: string reviewedAt = 8
+     */
+    reviewedAt: string;
+    /**
+     * @generated from protobuf field: string reviewerId = 9
+     */
+    reviewerId: string;
+    /**
+     * @generated from protobuf field: string moderatorComment = 10
+     */
+    moderatorComment: string;
+}
+/**
+ * @generated from protobuf message RunSubmitRequest
+ */
+export interface RunSubmitRequest {
+    /**
+     * @generated from protobuf field: string tournamentId = 1
+     */
+    tournamentId: string;
+    /**
+     * @generated from protobuf field: string time = 2
+     */
+    time: string;
+    /**
+     * @generated from protobuf field: string videoUrl = 3
+     */
+    videoUrl: string;
+}
+/**
+ * @generated from protobuf message RunSubmitResponse
+ */
+export interface RunSubmitResponse {
+    /**
+     * @generated from protobuf field: RunSubmission submission = 1
+     */
+    submission?: RunSubmission;
+}
+/**
+ * @generated from protobuf message RunListRequest
+ */
+export interface RunListRequest {
+    /**
+     * @generated from protobuf field: string tournamentId = 1
+     */
+    tournamentId: string;
+}
+/**
+ * @generated from protobuf message RunListResponse
+ */
+export interface RunListResponse {
+    /**
+     * @generated from protobuf field: repeated RunSubmission submissions = 1
+     */
+    submissions: RunSubmission[];
+}
+/**
+ * @generated from protobuf message RunReviewRequest
+ */
+export interface RunReviewRequest {
+    /**
+     * @generated from protobuf field: string submissionId = 1
+     */
+    submissionId: string;
+    /**
+     * @generated from protobuf field: bool approved = 2
+     */
+    approved: boolean;
+    /**
+     * @generated from protobuf field: string moderatorComment = 3
+     */
+    moderatorComment: string;
+}
+/**
+ * @generated from protobuf message RunReviewResponse
+ */
+export interface RunReviewResponse {
+    /**
+     * @generated from protobuf field: RunSubmission submission = 1
+     */
+    submission?: RunSubmission;
 }
 /**
  * @generated from protobuf enum ProposalStatus
@@ -593,4 +752,74 @@ declare class ProposalCreatedEvent$Type extends MessageType<ProposalCreatedEvent
  * @generated MessageType for protobuf message ProposalCreatedEvent
  */
 export declare const ProposalCreatedEvent: ProposalCreatedEvent$Type;
+declare class RunSubmission$Type extends MessageType<RunSubmission> {
+    constructor();
+    create(value?: PartialMessage<RunSubmission>): RunSubmission;
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunSubmission): RunSubmission;
+    internalBinaryWrite(message: RunSubmission, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter;
+}
+/**
+ * @generated MessageType for protobuf message RunSubmission
+ */
+export declare const RunSubmission: RunSubmission$Type;
+declare class RunSubmitRequest$Type extends MessageType<RunSubmitRequest> {
+    constructor();
+    create(value?: PartialMessage<RunSubmitRequest>): RunSubmitRequest;
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunSubmitRequest): RunSubmitRequest;
+    internalBinaryWrite(message: RunSubmitRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter;
+}
+/**
+ * @generated MessageType for protobuf message RunSubmitRequest
+ */
+export declare const RunSubmitRequest: RunSubmitRequest$Type;
+declare class RunSubmitResponse$Type extends MessageType<RunSubmitResponse> {
+    constructor();
+    create(value?: PartialMessage<RunSubmitResponse>): RunSubmitResponse;
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunSubmitResponse): RunSubmitResponse;
+    internalBinaryWrite(message: RunSubmitResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter;
+}
+/**
+ * @generated MessageType for protobuf message RunSubmitResponse
+ */
+export declare const RunSubmitResponse: RunSubmitResponse$Type;
+declare class RunListRequest$Type extends MessageType<RunListRequest> {
+    constructor();
+    create(value?: PartialMessage<RunListRequest>): RunListRequest;
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunListRequest): RunListRequest;
+    internalBinaryWrite(message: RunListRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter;
+}
+/**
+ * @generated MessageType for protobuf message RunListRequest
+ */
+export declare const RunListRequest: RunListRequest$Type;
+declare class RunListResponse$Type extends MessageType<RunListResponse> {
+    constructor();
+    create(value?: PartialMessage<RunListResponse>): RunListResponse;
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunListResponse): RunListResponse;
+    internalBinaryWrite(message: RunListResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter;
+}
+/**
+ * @generated MessageType for protobuf message RunListResponse
+ */
+export declare const RunListResponse: RunListResponse$Type;
+declare class RunReviewRequest$Type extends MessageType<RunReviewRequest> {
+    constructor();
+    create(value?: PartialMessage<RunReviewRequest>): RunReviewRequest;
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunReviewRequest): RunReviewRequest;
+    internalBinaryWrite(message: RunReviewRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter;
+}
+/**
+ * @generated MessageType for protobuf message RunReviewRequest
+ */
+export declare const RunReviewRequest: RunReviewRequest$Type;
+declare class RunReviewResponse$Type extends MessageType<RunReviewResponse> {
+    constructor();
+    create(value?: PartialMessage<RunReviewResponse>): RunReviewResponse;
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunReviewResponse): RunReviewResponse;
+    internalBinaryWrite(message: RunReviewResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter;
+}
+/**
+ * @generated MessageType for protobuf message RunReviewResponse
+ */
+export declare const RunReviewResponse: RunReviewResponse$Type;
 export {};

@@ -28,5 +28,8 @@
       "./server",
       "./client"
     ]
+  },
+  "allowScripts": {
+    "@rootsdk/dev-tools@0.21.3": true
   }
 }

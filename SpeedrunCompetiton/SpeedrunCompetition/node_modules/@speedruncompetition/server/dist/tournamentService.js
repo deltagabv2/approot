@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.tournamentService = exports.TournamentService = void 0;
 const gen_server_1 = require("@speedruncompetition/gen-server");
+const adminAccess_1 = require("./adminAccess");
+const catalogRepository_1 = require("./catalogRepository");
 const tournamentRepository_1 = require("./tournamentRepository");
 class TournamentService extends gen_server_1.TournamentServiceBase {
     async list(_request, _client) {
@@ -10,6 +12,7 @@ class TournamentService extends gen_server_1.TournamentServiceBase {
         };
     }
     async create(request, client) {
+        (0, adminAccess_1.requireAdmin)(client);
         const tournament = {
             id: crypto.randomUUID(),
             title: request.title.trim(),
@@ -20,13 +23,24 @@ class TournamentService extends gen_server_1.TournamentServiceBase {
             status: "À venir",
             gameId: request.gameId,
             categoryId: request.categoryId,
+            endsAt: request.endsAt,
+            description: request.description,
+            rules: request.rules,
+            authorizedAdminIds: [],
         };
         if (!tournament.title ||
             !tournament.game ||
             !tournament.category ||
             !tournament.gameId ||
-            !tournament.categoryId) {
+            !tournament.categoryId ||
+            Number.isNaN(Date.parse(tournament.startsAt)) ||
+            (tournament.endsAt && (Number.isNaN(Date.parse(tournament.endsAt)) || Date.parse(tournament.endsAt) <= Date.parse(tournament.startsAt)))) {
             throw new Error("Le titre, le jeu et la catégorie sont obligatoires.");
+        }
+        const approvedCategory = (0, catalogRepository_1.findApprovedCategory)(tournament.gameId, tournament.categoryId);
+        const approvedGame = (0, catalogRepository_1.listGames)().find((item) => item.id === tournament.gameId);
+        if (!approvedGame || !approvedCategory || approvedCategory.name !== tournament.category || approvedGame.name !== tournament.game) {
+            throw new Error("Le jeu ou la catégorie n’appartient pas au catalogue approuvé.");
         }
         await (0, tournamentRepository_1.createTournament)(tournament);
         const event = { tournament };
@@ -34,6 +48,7 @@ class TournamentService extends gen_server_1.TournamentServiceBase {
         return { tournament };
     }
     async update(request, _client) {
+        (0, adminAccess_1.requireAdmin)(_client);
         const title = request.title.trim();
         const game = request.game.trim();
         const category = request.category.trim();
@@ -44,7 +59,8 @@ class TournamentService extends gen_server_1.TournamentServiceBase {
             !request.gameId ||
             !request.categoryId ||
             !request.startsAt ||
-            Number.isNaN(Date.parse(request.startsAt))) {
+            Number.isNaN(Date.parse(request.startsAt)) ||
+            (request.endsAt && (Number.isNaN(Date.parse(request.endsAt)) || Date.parse(request.endsAt) <= Date.parse(request.startsAt)))) {
             throw new Error("Les informations du tournoi sont invalides.");
         }
         const existing = (await (0, tournamentRepository_1.listTournaments)()).find((tournament) => tournament.id === request.id);
@@ -59,7 +75,16 @@ class TournamentService extends gen_server_1.TournamentServiceBase {
             startsAt: request.startsAt,
             gameId: request.gameId,
             categoryId: request.categoryId,
+            endsAt: request.endsAt,
+            description: request.description,
+            rules: request.rules,
+            authorizedAdminIds: request.authorizedAdminIds.filter((id) => id.trim()).map((id) => id.trim()),
         };
+        const approvedCategory = (0, catalogRepository_1.findApprovedCategory)(tournament.gameId, tournament.categoryId);
+        const approvedGame = (0, catalogRepository_1.listGames)().find((item) => item.id === tournament.gameId);
+        if (!approvedGame || !approvedCategory || approvedCategory.name !== tournament.category || approvedGame.name !== tournament.game) {
+            throw new Error("Le jeu ou la catégorie n’appartient pas au catalogue approuvé.");
+        }
         const saved = await (0, tournamentRepository_1.updateTournament)(tournament);
         if (!saved) {
             throw new Error("Impossible de modifier ce tournoi.");
@@ -67,6 +92,7 @@ class TournamentService extends gen_server_1.TournamentServiceBase {
         return { tournament: saved };
     }
     async delete(request, _client) {
+        (0, adminAccess_1.requireAdmin)(_client);
         if (!request.id) {
             throw new Error("Identifiant du tournoi manquant.");
         }

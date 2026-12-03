@@ -3,7 +3,7 @@
 // DO NOT HAND EDIT
 // tslint: disable
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ProposalServiceBase = exports.TournamentServiceBase = exports.CatalogServiceBase = void 0;
+exports.RunServiceBase = exports.ProposalServiceBase = exports.TournamentServiceBase = exports.CatalogServiceBase = void 0;
 const gen_shared_1 = require("@speedruncompetition/gen-shared");
 const server_app_1 = require("@rootsdk/server-app");
 class CatalogServiceBase {
@@ -114,4 +114,45 @@ class ProposalServiceBase {
     }
 }
 exports.ProposalServiceBase = ProposalServiceBase;
+class RunServiceBase {
+    __register() {
+        return [{
+                serviceName: 'RunService',
+                methodName: 'Submit',
+                funct: (e, c) => { return this.submit(e, c); },
+                path: '/.RunService/Submit',
+                requestDeserialize: bytes => gen_shared_1.RunSubmitRequest.fromBinary(bytes),
+                responseSerialize: value => gen_shared_1.RunSubmitResponse.toBinary(value)
+            },
+            {
+                serviceName: 'RunService',
+                methodName: 'ListByTournament',
+                funct: (e, c) => { return this.listByTournament(e, c); },
+                path: '/.RunService/ListByTournament',
+                requestDeserialize: bytes => gen_shared_1.RunListRequest.fromBinary(bytes),
+                responseSerialize: value => gen_shared_1.RunListResponse.toBinary(value)
+            },
+            {
+                serviceName: 'RunService',
+                methodName: 'ListPending',
+                funct: (e, c) => { return this.listPending(e, c); },
+                path: '/.RunService/ListPending',
+                requestDeserialize: bytes => gen_shared_1.RunListRequest.fromBinary(bytes),
+                responseSerialize: value => gen_shared_1.RunListResponse.toBinary(value)
+            },
+            {
+                serviceName: 'RunService',
+                methodName: 'Review',
+                funct: (e, c) => { return this.review(e, c); },
+                path: '/.RunService/Review',
+                requestDeserialize: bytes => gen_shared_1.RunReviewRequest.fromBinary(bytes),
+                responseSerialize: value => gen_shared_1.RunReviewResponse.toBinary(value)
+            },
+        ];
+    }
+    get ServerServiceName() {
+        return "RunService";
+    }
+}
+exports.RunServiceBase = RunServiceBase;
 //# sourceMappingURL=example.server.js.map

@@ -1,6 +1,6 @@
 {
   "name": "@speedruncompetition/gen-shared",
-  "version": "1.0.1796321495488",
+  "version": "1.0.1796328875513",
   "main": "./dist/cjs/index.js",
   "typings": "./dist/cjs/index.d.ts",
   "module": "./dist/mjs/index.js",

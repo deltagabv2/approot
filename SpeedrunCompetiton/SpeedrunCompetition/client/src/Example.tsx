@@ -359,9 +359,21 @@ export default function App() {
         rules: rulesInput,
         authorizedAdminIds: moderatorIdsInput.split(",").map((id) => id.trim()).filter(Boolean),
       });
-      setSelectedTournament(updated.tournament);
-      setTournaments((current) => current.map((item) => item.id === updated.tournament.id ? updated.tournament : item));
-      setRunMessage("Paramètres du tournoi enregistrés.");
+      const updatedTournament = updated.tournament;
+
+      if (!updatedTournament) {
+        throw new Error("Le serveur n'a pas renvoyé le tournoi mis à jour.");
+      }
+
+      setSelectedTournament(updatedTournament);
+
+      setTournaments((current) =>
+        current.map((item) =>
+          item.id === updatedTournament.id ? updatedTournament : item
+        )
+      );
+
+setRunMessage("Paramètres du tournoi enregistrés.");
     } catch (err) {
       console.error("Erreur de mise à jour :", err);
       setRunMessage("Impossible d'enregistrer les paramètres. Cette action nécessite les droits administrateur.");

@@ -150,6 +150,22 @@ export interface Tournament {
      * @generated from protobuf field: string categoryId = 9
      */
     categoryId: string;
+    /**
+     * @generated from protobuf field: string endsAt = 10
+     */
+    endsAt: string;
+    /**
+     * @generated from protobuf field: string description = 11
+     */
+    description: string;
+    /**
+     * @generated from protobuf field: string rules = 12
+     */
+    rules: string;
+    /**
+     * @generated from protobuf field: repeated string authorizedAdminIds = 13
+     */
+    authorizedAdminIds: string[];
 }
 /**
  * @generated from protobuf message TournamentListRequest
@@ -193,6 +209,18 @@ export interface TournamentCreateRequest {
      * @generated from protobuf field: string categoryId = 6
      */
     categoryId: string;
+    /**
+     * @generated from protobuf field: string endsAt = 7
+     */
+    endsAt: string;
+    /**
+     * @generated from protobuf field: string description = 8
+     */
+    description: string;
+    /**
+     * @generated from protobuf field: string rules = 9
+     */
+    rules: string;
 }
 /**
  * @generated from protobuf message TournamentCreateResponse
@@ -235,6 +263,22 @@ export interface TournamentUpdateRequest {
      * @generated from protobuf field: string categoryId = 7
      */
     categoryId: string;
+    /**
+     * @generated from protobuf field: string endsAt = 8
+     */
+    endsAt: string;
+    /**
+     * @generated from protobuf field: string description = 9
+     */
+    description: string;
+    /**
+     * @generated from protobuf field: string rules = 10
+     */
+    rules: string;
+    /**
+     * @generated from protobuf field: repeated string authorizedAdminIds = 11
+     */
+    authorizedAdminIds: string[];
 }
 /**
  * @generated from protobuf message TournamentUpdateResponse
@@ -361,6 +405,125 @@ export interface ProposalCreatedEvent {
      * @generated from protobuf field: CatalogProposal proposal = 1
      */
     proposal?: CatalogProposal;
+}
+// ========================
+// RUNS / VALIDATION
+// ========================
+
+/**
+ * @generated from protobuf message RunSubmission
+ */
+export interface RunSubmission {
+    /**
+     * @generated from protobuf field: string id = 1
+     */
+    id: string;
+    /**
+     * @generated from protobuf field: string tournamentId = 2
+     */
+    tournamentId: string;
+    /**
+     * @generated from protobuf field: string userId = 3
+     */
+    userId: string;
+    /**
+     * @generated from protobuf field: string time = 4
+     */
+    time: string;
+    /**
+     * @generated from protobuf field: string videoUrl = 5
+     */
+    videoUrl: string;
+    /**
+     * @generated from protobuf field: string status = 6
+     */
+    status: string;
+    /**
+     * @generated from protobuf field: string submittedAt = 7
+     */
+    submittedAt: string;
+    /**
+     * @generated from protobuf field: string reviewedAt = 8
+     */
+    reviewedAt: string;
+    /**
+     * @generated from protobuf field: string reviewerId = 9
+     */
+    reviewerId: string;
+    /**
+     * @generated from protobuf field: string moderatorComment = 10
+     */
+    moderatorComment: string;
+}
+/**
+ * @generated from protobuf message RunSubmitRequest
+ */
+export interface RunSubmitRequest {
+    /**
+     * @generated from protobuf field: string tournamentId = 1
+     */
+    tournamentId: string;
+    /**
+     * @generated from protobuf field: string time = 2
+     */
+    time: string;
+    /**
+     * @generated from protobuf field: string videoUrl = 3
+     */
+    videoUrl: string;
+}
+/**
+ * @generated from protobuf message RunSubmitResponse
+ */
+export interface RunSubmitResponse {
+    /**
+     * @generated from protobuf field: RunSubmission submission = 1
+     */
+    submission?: RunSubmission;
+}
+/**
+ * @generated from protobuf message RunListRequest
+ */
+export interface RunListRequest {
+    /**
+     * @generated from protobuf field: string tournamentId = 1
+     */
+    tournamentId: string;
+}
+/**
+ * @generated from protobuf message RunListResponse
+ */
+export interface RunListResponse {
+    /**
+     * @generated from protobuf field: repeated RunSubmission submissions = 1
+     */
+    submissions: RunSubmission[];
+}
+/**
+ * @generated from protobuf message RunReviewRequest
+ */
+export interface RunReviewRequest {
+    /**
+     * @generated from protobuf field: string submissionId = 1
+     */
+    submissionId: string;
+    /**
+     * @generated from protobuf field: bool approved = 2
+     */
+    approved: boolean;
+    /**
+     * @generated from protobuf field: string moderatorComment = 3
+     */
+    moderatorComment: string;
+}
+/**
+ * @generated from protobuf message RunReviewResponse
+ */
+export interface RunReviewResponse {
+    /**
+     * @generated from protobuf field: RunSubmission submission = 1
+     */
+    submission?: RunSubmission;
 }
 // ========================
 // PROPOSITIONS
@@ -757,7 +920,11 @@ class Tournament$Type extends MessageType<Tournament> {
             { no: 6, name: "entrants", kind: "scalar", T: 13 /*ScalarType.UINT32*/ },
             { no: 7, name: "status", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
             { no: 8, name: "gameId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
-            { no: 9, name: "categoryId", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+            { no: 9, name: "categoryId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 10, name: "endsAt", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 11, name: "description", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 12, name: "rules", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 13, name: "authorizedAdminIds", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ }
         ]);
     }
     create(value?: PartialMessage<Tournament>): Tournament {
@@ -771,6 +938,10 @@ class Tournament$Type extends MessageType<Tournament> {
         message.status = "";
         message.gameId = "";
         message.categoryId = "";
+        message.endsAt = "";
+        message.description = "";
+        message.rules = "";
+        message.authorizedAdminIds = [];
         if (value !== undefined)
             reflectionMergePartial<Tournament>(this, message, value);
         return message;
@@ -806,6 +977,18 @@ class Tournament$Type extends MessageType<Tournament> {
                     break;
                 case /* string categoryId */ 9:
                     message.categoryId = reader.string();
+                    break;
+                case /* string endsAt */ 10:
+                    message.endsAt = reader.string();
+                    break;
+                case /* string description */ 11:
+                    message.description = reader.string();
+                    break;
+                case /* string rules */ 12:
+                    message.rules = reader.string();
+                    break;
+                case /* repeated string authorizedAdminIds */ 13:
+                    message.authorizedAdminIds.push(reader.string());
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -846,6 +1029,18 @@ class Tournament$Type extends MessageType<Tournament> {
         /* string categoryId = 9; */
         if (message.categoryId !== "")
             writer.tag(9, WireType.LengthDelimited).string(message.categoryId);
+        /* string endsAt = 10; */
+        if (message.endsAt !== "")
+            writer.tag(10, WireType.LengthDelimited).string(message.endsAt);
+        /* string description = 11; */
+        if (message.description !== "")
+            writer.tag(11, WireType.LengthDelimited).string(message.description);
+        /* string rules = 12; */
+        if (message.rules !== "")
+            writer.tag(12, WireType.LengthDelimited).string(message.rules);
+        /* repeated string authorizedAdminIds = 13; */
+        for (let i = 0; i < message.authorizedAdminIds.length; i++)
+            writer.tag(13, WireType.LengthDelimited).string(message.authorizedAdminIds[i]);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -950,7 +1145,10 @@ class TournamentCreateRequest$Type extends MessageType<TournamentCreateRequest> 
             { no: 3, name: "category", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
             { no: 4, name: "startsAt", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
             { no: 5, name: "gameId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
-            { no: 6, name: "categoryId", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+            { no: 6, name: "categoryId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 7, name: "endsAt", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 8, name: "description", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 9, name: "rules", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
         ]);
     }
     create(value?: PartialMessage<TournamentCreateRequest>): TournamentCreateRequest {
@@ -961,6 +1159,9 @@ class TournamentCreateRequest$Type extends MessageType<TournamentCreateRequest> 
         message.startsAt = "";
         message.gameId = "";
         message.categoryId = "";
+        message.endsAt = "";
+        message.description = "";
+        message.rules = "";
         if (value !== undefined)
             reflectionMergePartial<TournamentCreateRequest>(this, message, value);
         return message;
@@ -987,6 +1188,15 @@ class TournamentCreateRequest$Type extends MessageType<TournamentCreateRequest> 
                     break;
                 case /* string categoryId */ 6:
                     message.categoryId = reader.string();
+                    break;
+                case /* string endsAt */ 7:
+                    message.endsAt = reader.string();
+                    break;
+                case /* string description */ 8:
+                    message.description = reader.string();
+                    break;
+                case /* string rules */ 9:
+                    message.rules = reader.string();
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -1018,6 +1228,15 @@ class TournamentCreateRequest$Type extends MessageType<TournamentCreateRequest> 
         /* string categoryId = 6; */
         if (message.categoryId !== "")
             writer.tag(6, WireType.LengthDelimited).string(message.categoryId);
+        /* string endsAt = 7; */
+        if (message.endsAt !== "")
+            writer.tag(7, WireType.LengthDelimited).string(message.endsAt);
+        /* string description = 8; */
+        if (message.description !== "")
+            writer.tag(8, WireType.LengthDelimited).string(message.description);
+        /* string rules = 9; */
+        if (message.rules !== "")
+            writer.tag(9, WireType.LengthDelimited).string(message.rules);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -1084,7 +1303,11 @@ class TournamentUpdateRequest$Type extends MessageType<TournamentUpdateRequest> 
             { no: 4, name: "category", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
             { no: 5, name: "startsAt", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
             { no: 6, name: "gameId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
-            { no: 7, name: "categoryId", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+            { no: 7, name: "categoryId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 8, name: "endsAt", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 9, name: "description", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 10, name: "rules", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 11, name: "authorizedAdminIds", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ }
         ]);
     }
     create(value?: PartialMessage<TournamentUpdateRequest>): TournamentUpdateRequest {
@@ -1096,6 +1319,10 @@ class TournamentUpdateRequest$Type extends MessageType<TournamentUpdateRequest> 
         message.startsAt = "";
         message.gameId = "";
         message.categoryId = "";
+        message.endsAt = "";
+        message.description = "";
+        message.rules = "";
+        message.authorizedAdminIds = [];
         if (value !== undefined)
             reflectionMergePartial<TournamentUpdateRequest>(this, message, value);
         return message;
@@ -1125,6 +1352,18 @@ class TournamentUpdateRequest$Type extends MessageType<TournamentUpdateRequest> 
                     break;
                 case /* string categoryId */ 7:
                     message.categoryId = reader.string();
+                    break;
+                case /* string endsAt */ 8:
+                    message.endsAt = reader.string();
+                    break;
+                case /* string description */ 9:
+                    message.description = reader.string();
+                    break;
+                case /* string rules */ 10:
+                    message.rules = reader.string();
+                    break;
+                case /* repeated string authorizedAdminIds */ 11:
+                    message.authorizedAdminIds.push(reader.string());
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -1159,6 +1398,18 @@ class TournamentUpdateRequest$Type extends MessageType<TournamentUpdateRequest> 
         /* string categoryId = 7; */
         if (message.categoryId !== "")
             writer.tag(7, WireType.LengthDelimited).string(message.categoryId);
+        /* string endsAt = 8; */
+        if (message.endsAt !== "")
+            writer.tag(8, WireType.LengthDelimited).string(message.endsAt);
+        /* string description = 9; */
+        if (message.description !== "")
+            writer.tag(9, WireType.LengthDelimited).string(message.description);
+        /* string rules = 10; */
+        if (message.rules !== "")
+            writer.tag(10, WireType.LengthDelimited).string(message.rules);
+        /* repeated string authorizedAdminIds = 11; */
+        for (let i = 0; i < message.authorizedAdminIds.length; i++)
+            writer.tag(11, WireType.LengthDelimited).string(message.authorizedAdminIds[i]);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -1707,3 +1958,434 @@ class ProposalCreatedEvent$Type extends MessageType<ProposalCreatedEvent> {
  * @generated MessageType for protobuf message ProposalCreatedEvent
  */
 export const ProposalCreatedEvent = new ProposalCreatedEvent$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class RunSubmission$Type extends MessageType<RunSubmission> {
+    constructor() {
+        super("RunSubmission", [
+            { no: 1, name: "id", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 2, name: "tournamentId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 3, name: "userId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 4, name: "time", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 5, name: "videoUrl", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 6, name: "status", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 7, name: "submittedAt", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 8, name: "reviewedAt", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 9, name: "reviewerId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 10, name: "moderatorComment", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+        ]);
+    }
+    create(value?: PartialMessage<RunSubmission>): RunSubmission {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.id = "";
+        message.tournamentId = "";
+        message.userId = "";
+        message.time = "";
+        message.videoUrl = "";
+        message.status = "";
+        message.submittedAt = "";
+        message.reviewedAt = "";
+        message.reviewerId = "";
+        message.moderatorComment = "";
+        if (value !== undefined)
+            reflectionMergePartial<RunSubmission>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunSubmission): RunSubmission {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* string id */ 1:
+                    message.id = reader.string();
+                    break;
+                case /* string tournamentId */ 2:
+                    message.tournamentId = reader.string();
+                    break;
+                case /* string userId */ 3:
+                    message.userId = reader.string();
+                    break;
+                case /* string time */ 4:
+                    message.time = reader.string();
+                    break;
+                case /* string videoUrl */ 5:
+                    message.videoUrl = reader.string();
+                    break;
+                case /* string status */ 6:
+                    message.status = reader.string();
+                    break;
+                case /* string submittedAt */ 7:
+                    message.submittedAt = reader.string();
+                    break;
+                case /* string reviewedAt */ 8:
+                    message.reviewedAt = reader.string();
+                    break;
+                case /* string reviewerId */ 9:
+                    message.reviewerId = reader.string();
+                    break;
+                case /* string moderatorComment */ 10:
+                    message.moderatorComment = reader.string();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: RunSubmission, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* string id = 1; */
+        if (message.id !== "")
+            writer.tag(1, WireType.LengthDelimited).string(message.id);
+        /* string tournamentId = 2; */
+        if (message.tournamentId !== "")
+            writer.tag(2, WireType.LengthDelimited).string(message.tournamentId);
+        /* string userId = 3; */
+        if (message.userId !== "")
+            writer.tag(3, WireType.LengthDelimited).string(message.userId);
+        /* string time = 4; */
+        if (message.time !== "")
+            writer.tag(4, WireType.LengthDelimited).string(message.time);
+        /* string videoUrl = 5; */
+        if (message.videoUrl !== "")
+            writer.tag(5, WireType.LengthDelimited).string(message.videoUrl);
+        /* string status = 6; */
+        if (message.status !== "")
+            writer.tag(6, WireType.LengthDelimited).string(message.status);
+        /* string submittedAt = 7; */
+        if (message.submittedAt !== "")
+            writer.tag(7, WireType.LengthDelimited).string(message.submittedAt);
+        /* string reviewedAt = 8; */
+        if (message.reviewedAt !== "")
+            writer.tag(8, WireType.LengthDelimited).string(message.reviewedAt);
+        /* string reviewerId = 9; */
+        if (message.reviewerId !== "")
+            writer.tag(9, WireType.LengthDelimited).string(message.reviewerId);
+        /* string moderatorComment = 10; */
+        if (message.moderatorComment !== "")
+            writer.tag(10, WireType.LengthDelimited).string(message.moderatorComment);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message RunSubmission
+ */
+export const RunSubmission = new RunSubmission$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class RunSubmitRequest$Type extends MessageType<RunSubmitRequest> {
+    constructor() {
+        super("RunSubmitRequest", [
+            { no: 1, name: "tournamentId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 2, name: "time", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 3, name: "videoUrl", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+        ]);
+    }
+    create(value?: PartialMessage<RunSubmitRequest>): RunSubmitRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.tournamentId = "";
+        message.time = "";
+        message.videoUrl = "";
+        if (value !== undefined)
+            reflectionMergePartial<RunSubmitRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunSubmitRequest): RunSubmitRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* string tournamentId */ 1:
+                    message.tournamentId = reader.string();
+                    break;
+                case /* string time */ 2:
+                    message.time = reader.string();
+                    break;
+                case /* string videoUrl */ 3:
+                    message.videoUrl = reader.string();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: RunSubmitRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* string tournamentId = 1; */
+        if (message.tournamentId !== "")
+            writer.tag(1, WireType.LengthDelimited).string(message.tournamentId);
+        /* string time = 2; */
+        if (message.time !== "")
+            writer.tag(2, WireType.LengthDelimited).string(message.time);
+        /* string videoUrl = 3; */
+        if (message.videoUrl !== "")
+            writer.tag(3, WireType.LengthDelimited).string(message.videoUrl);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message RunSubmitRequest
+ */
+export const RunSubmitRequest = new RunSubmitRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class RunSubmitResponse$Type extends MessageType<RunSubmitResponse> {
+    constructor() {
+        super("RunSubmitResponse", [
+            { no: 1, name: "submission", kind: "message", T: () => RunSubmission }
+        ]);
+    }
+    create(value?: PartialMessage<RunSubmitResponse>): RunSubmitResponse {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<RunSubmitResponse>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunSubmitResponse): RunSubmitResponse {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* RunSubmission submission */ 1:
+                    message.submission = RunSubmission.internalBinaryRead(reader, reader.uint32(), options, message.submission);
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: RunSubmitResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* RunSubmission submission = 1; */
+        if (message.submission)
+            RunSubmission.internalBinaryWrite(message.submission, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message RunSubmitResponse
+ */
+export const RunSubmitResponse = new RunSubmitResponse$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class RunListRequest$Type extends MessageType<RunListRequest> {
+    constructor() {
+        super("RunListRequest", [
+            { no: 1, name: "tournamentId", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+        ]);
+    }
+    create(value?: PartialMessage<RunListRequest>): RunListRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.tournamentId = "";
+        if (value !== undefined)
+            reflectionMergePartial<RunListRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunListRequest): RunListRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* string tournamentId */ 1:
+                    message.tournamentId = reader.string();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: RunListRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* string tournamentId = 1; */
+        if (message.tournamentId !== "")
+            writer.tag(1, WireType.LengthDelimited).string(message.tournamentId);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message RunListRequest
+ */
+export const RunListRequest = new RunListRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class RunListResponse$Type extends MessageType<RunListResponse> {
+    constructor() {
+        super("RunListResponse", [
+            { no: 1, name: "submissions", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => RunSubmission }
+        ]);
+    }
+    create(value?: PartialMessage<RunListResponse>): RunListResponse {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.submissions = [];
+        if (value !== undefined)
+            reflectionMergePartial<RunListResponse>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunListResponse): RunListResponse {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* repeated RunSubmission submissions */ 1:
+                    message.submissions.push(RunSubmission.internalBinaryRead(reader, reader.uint32(), options));
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: RunListResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* repeated RunSubmission submissions = 1; */
+        for (let i = 0; i < message.submissions.length; i++)
+            RunSubmission.internalBinaryWrite(message.submissions[i], writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message RunListResponse
+ */
+export const RunListResponse = new RunListResponse$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class RunReviewRequest$Type extends MessageType<RunReviewRequest> {
+    constructor() {
+        super("RunReviewRequest", [
+            { no: 1, name: "submissionId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 2, name: "approved", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
+            { no: 3, name: "moderatorComment", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+        ]);
+    }
+    create(value?: PartialMessage<RunReviewRequest>): RunReviewRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.submissionId = "";
+        message.approved = false;
+        message.moderatorComment = "";
+        if (value !== undefined)
+            reflectionMergePartial<RunReviewRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunReviewRequest): RunReviewRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* string submissionId */ 1:
+                    message.submissionId = reader.string();
+                    break;
+                case /* bool approved */ 2:
+                    message.approved = reader.bool();
+                    break;
+                case /* string moderatorComment */ 3:
+                    message.moderatorComment = reader.string();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: RunReviewRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* string submissionId = 1; */
+        if (message.submissionId !== "")
+            writer.tag(1, WireType.LengthDelimited).string(message.submissionId);
+        /* bool approved = 2; */
+        if (message.approved !== false)
+            writer.tag(2, WireType.Varint).bool(message.approved);
+        /* string moderatorComment = 3; */
+        if (message.moderatorComment !== "")
+            writer.tag(3, WireType.LengthDelimited).string(message.moderatorComment);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message RunReviewRequest
+ */
+export const RunReviewRequest = new RunReviewRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class RunReviewResponse$Type extends MessageType<RunReviewResponse> {
+    constructor() {
+        super("RunReviewResponse", [
+            { no: 1, name: "submission", kind: "message", T: () => RunSubmission }
+        ]);
+    }
+    create(value?: PartialMessage<RunReviewResponse>): RunReviewResponse {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<RunReviewResponse>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RunReviewResponse): RunReviewResponse {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* RunSubmission submission */ 1:
+                    message.submission = RunSubmission.internalBinaryRead(reader, reader.uint32(), options, message.submission);
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: RunReviewResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* RunSubmission submission = 1; */
+        if (message.submission)
+            RunSubmission.internalBinaryWrite(message.submission, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message RunReviewResponse
+ */
+export const RunReviewResponse = new RunReviewResponse$Type();

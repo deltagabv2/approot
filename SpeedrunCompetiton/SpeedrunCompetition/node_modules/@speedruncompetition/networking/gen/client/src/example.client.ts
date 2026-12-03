@@ -12,6 +12,12 @@ import {
 	ProposalCreatedEvent,
 	ProposalListRequest,
 	ProposalListResponse,
+	RunListRequest,
+	RunListResponse,
+	RunReviewRequest,
+	RunReviewResponse,
+	RunSubmitRequest,
+	RunSubmitResponse,
 	TournamentCreateRequest,
 	TournamentCreateResponse,
 	TournamentCreatedEvent,
@@ -186,4 +192,58 @@ export class ProposalServiceClient extends (EventEmitter as new() => TypedEventE
 export const proposalServiceClient = new ProposalServiceClient();
 
 (<IRootClient><unknown>rootClient).addClient(proposalServiceClient);
+
+
+export class RunServiceClient  {
+ 
+	public get ClientServiceName(): string {
+		return "RunServiceClient";
+	}
+
+  submit(request: RunSubmitRequest):Promise<RunSubmitResponse> {
+		return (<any>rootClient).sendWithResponse('/.RunService/Submit',request, this.submit);
+	}
+	listByTournament(request: RunListRequest):Promise<RunListResponse> {
+		return (<any>rootClient).sendWithResponse('/.RunService/ListByTournament',request, this.listByTournament);
+	}
+	listPending(request: RunListRequest):Promise<RunListResponse> {
+		return (<any>rootClient).sendWithResponse('/.RunService/ListPending',request, this.listPending);
+	}
+	review(request: RunReviewRequest):Promise<RunReviewResponse> {
+		return (<any>rootClient).sendWithResponse('/.RunService/Review',request, this.review);
+	}private __register(): UntypedClientMethodDefinition[] {
+		return [	{
+      serviceName: 'RunServiceClient',
+			methodName: 'Submit',
+			path: '/.RunService/Submit',
+			requestSerialize: value => RunSubmitRequest.toBinary(value),
+			responseDeserialize: bytes => RunSubmitResponse.fromBinary(bytes)
+    },
+		{
+      serviceName: 'RunServiceClient',
+			methodName: 'ListByTournament',
+			path: '/.RunService/ListByTournament',
+			requestSerialize: value => RunListRequest.toBinary(value),
+			responseDeserialize: bytes => RunListResponse.fromBinary(bytes)
+    },
+		{
+      serviceName: 'RunServiceClient',
+			methodName: 'ListPending',
+			path: '/.RunService/ListPending',
+			requestSerialize: value => RunListRequest.toBinary(value),
+			responseDeserialize: bytes => RunListResponse.fromBinary(bytes)
+    },
+		{
+      serviceName: 'RunServiceClient',
+			methodName: 'Review',
+			path: '/.RunService/Review',
+			requestSerialize: value => RunReviewRequest.toBinary(value),
+			responseDeserialize: bytes => RunReviewResponse.fromBinary(bytes)
+    },
+	]}
+}
+
+export const runServiceClient = new RunServiceClient();
+
+(<IRootClient><unknown>rootClient).addClient(runServiceClient);
 
