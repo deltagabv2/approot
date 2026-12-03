@@ -178,3 +178,44 @@ service ProposalService {
   rpc BroadcastCreated(ProposalCreatedEvent)
       returns (rootsdk.Void);
 }
+
+// ========================
+// RUNS / VALIDATION
+// ========================
+
+message RunSubmission {
+  string id = 1;
+  string tournamentId = 2;
+  string userId = 3;
+  string time = 4;
+  string videoUrl = 5;
+  string status = 6;
+  string submittedAt = 7;
+  string reviewedAt = 8;
+  string reviewerId = 9;
+  string moderatorComment = 10;
+}
+
+message RunSubmitRequest {
+  string tournamentId = 1;
+  string time = 2;
+  string videoUrl = 3;
+}
+message RunSubmitResponse { RunSubmission submission = 1; }
+message RunListRequest { string tournamentId = 1; }
+message RunListResponse { repeated RunSubmission submissions = 1; }
+message RunReviewRequest {
+  string submissionId = 1;
+  bool approved = 2;
+  string moderatorComment = 3;
+}
+message RunReviewResponse { RunSubmission submission = 1; }
+
+service RunService {
+  rpc Submit(RunSubmitRequest) returns (RunSubmitResponse);
+  // Public leaderboard: approved submissions only.
+  rpc ListByTournament(RunListRequest) returns (RunListResponse);
+  // Admin queue: pending submissions only.
+  rpc ListPending(RunListRequest) returns (RunListResponse);
+  rpc Review(RunReviewRequest) returns (RunReviewResponse);
+}
