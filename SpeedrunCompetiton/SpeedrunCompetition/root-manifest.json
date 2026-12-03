@@ -1,6 +1,6 @@
 {
   "id": "ADIY7jsfhAmWaQe8yV6O7Q",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "package": {
     "client": {
       "deploy": "client/dist"
@@ -10,5 +10,26 @@
       "deploy": ["server/dist", "networking/gen/server"],
       "nodeModules": ["node_modules"]
     }
+  },
+  "settings": {
+    "groups": [
+      {
+        "key": "general",
+        "title": "Administration",
+        "items": [
+          {
+            "key": "admins",
+            "title": "Administrateurs de l’application",
+            "description": "L’administrateur de la communauté possède toujours tous les droits. Tu peux ajouter ici d’autres utilisateurs ou rôles autorisés à gérer les tournois et la modération.",
+            "required": false,
+            "roleOrMember": {
+              "selectBehavior": "roleMultiAndUserMulti",
+              "userIds": [],
+              "communityRoleIds": []
+            }
+          }
+        ]
+      }
+    ]
   }
 }
