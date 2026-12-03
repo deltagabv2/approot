@@ -13,6 +13,8 @@ import {
   TournamentDeleteResponse,
 } from "@speedruncompetition/gen-shared";
 import { TournamentServiceBase } from "@speedruncompetition/gen-server";
+import { requireAdmin } from "./adminAccess";
+import { findApprovedCategory, listGames } from "./catalogRepository";
 import {
   createTournament,
   listTournaments,
@@ -34,6 +36,7 @@ export class TournamentService extends TournamentServiceBase {
     request: TournamentCreateRequest,
     client: Client,
   ): Promise<TournamentCreateResponse> {
+    requireAdmin(client);
     const tournament: Tournament = {
       id: crypto.randomUUID(),
       title: request.title.trim(),
@@ -58,6 +61,12 @@ export class TournamentService extends TournamentServiceBase {
       );
     }
 
+    const approvedCategory = findApprovedCategory(tournament.gameId, tournament.categoryId);
+    const approvedGame = listGames().find((item) => item.id === tournament.gameId);
+    if (!approvedGame || !approvedCategory || approvedCategory.name !== tournament.category || approvedGame.name !== tournament.game) {
+      throw new Error("Le jeu ou la catégorie n’appartient pas au catalogue approuvé.");
+    }
+
     await createTournament(tournament);
 
     const event: TournamentCreatedEvent = { tournament };
@@ -70,6 +79,7 @@ export class TournamentService extends TournamentServiceBase {
     request: TournamentUpdateRequest,
     _client: Client,
   ): Promise<TournamentUpdateResponse> {
+    requireAdmin(_client);
     const title = request.title.trim();
     const game = request.game.trim();
     const category = request.category.trim();
@@ -105,6 +115,12 @@ export class TournamentService extends TournamentServiceBase {
       categoryId: request.categoryId,
     };
 
+    const approvedCategory = findApprovedCategory(tournament.gameId, tournament.categoryId);
+    const approvedGame = listGames().find((item) => item.id === tournament.gameId);
+    if (!approvedGame || !approvedCategory || approvedCategory.name !== tournament.category || approvedGame.name !== tournament.game) {
+      throw new Error("Le jeu ou la catégorie n’appartient pas au catalogue approuvé.");
+    }
+
     const saved = await updateTournament(tournament);
 
     if (!saved) {
@@ -118,6 +134,7 @@ export class TournamentService extends TournamentServiceBase {
     request: TournamentDeleteRequest,
     _client: Client,
   ): Promise<TournamentDeleteResponse> {
+    requireAdmin(_client);
     if (!request.id) {
       throw new Error("Identifiant du tournoi manquant.");
     }
