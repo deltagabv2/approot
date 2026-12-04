@@ -7,9 +7,31 @@ const catalogRepository_1 = require("./catalogRepository");
 const tournamentRepository_1 = require("./tournamentRepository");
 class TournamentService extends gen_server_1.TournamentServiceBase {
     async list(_request, _client) {
-        return {
-            tournaments: await (0, tournamentRepository_1.listTournaments)(),
-        };
+        console.log("[TournamentService] Demande List reçue");
+        const tournaments = await (0, tournamentRepository_1.listTournaments)();
+        // Compléter les champs manquants des anciens tournois
+        const normalizedTournaments = tournaments.map((tournament) => ({
+            ...tournament,
+            id: tournament.id ?? "",
+            title: tournament.title ?? "",
+            game: tournament.game ?? "",
+            category: tournament.category ?? "",
+            startsAt: tournament.startsAt ?? "",
+            entrants: Number.isInteger(tournament.entrants) &&
+                tournament.entrants >= 0 &&
+                tournament.entrants <= 4294967295
+                ? tournament.entrants
+                : 0,
+            status: tournament.status ?? "",
+            gameId: tournament.gameId ?? "",
+            categoryId: tournament.categoryId ?? "",
+            endsAt: tournament.endsAt ?? "",
+            description: tournament.description ?? "",
+            rules: tournament.rules ?? "",
+            authorizedAdminIds: tournament.authorizedAdminIds ?? [],
+        }));
+        console.log("[TournamentService] Tournois normalisés :", normalizedTournaments.length);
+        return { tournaments: normalizedTournaments };
     }
     async create(request, client) {
         await (0, adminAccess_1.requireAdmin)(client);

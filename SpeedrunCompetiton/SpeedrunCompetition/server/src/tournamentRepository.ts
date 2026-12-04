@@ -5,8 +5,12 @@ import { Tournament } from "@speedruncompetition/gen-shared";
 const STORAGE_KEY = "speedruncompetition:tournaments";
 
 export async function listTournaments(): Promise<Tournament[]> {
+  console.log("[TournamentRepository] Début lecture DataStore");
+
   const tournaments =
     await rootServer.dataStore.appData.get<Tournament[]>(STORAGE_KEY);
+
+  console.log("[TournamentRepository] Fin lecture DataStore");
 
   return tournaments ?? [];
 }

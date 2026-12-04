@@ -7,7 +7,9 @@ exports.deleteTournament = deleteTournament;
 const server_app_1 = require("@rootsdk/server-app");
 const STORAGE_KEY = "speedruncompetition:tournaments";
 async function listTournaments() {
+    console.log("[TournamentRepository] Début lecture DataStore");
     const tournaments = await server_app_1.rootServer.dataStore.appData.get(STORAGE_KEY);
+    console.log("[TournamentRepository] Fin lecture DataStore");
     return tournaments ?? [];
 }
 async function createTournament(tournament) {
