@@ -1150,3 +1150,44 @@ nav {
 
 .tournament-form textarea { width:100%; min-width:0; padding:12px 13px; border:1px solid #34364a; border-radius:9px; outline:none; color:#f3f1fb; background:#10121c; font:12px "DM Sans",sans-serif; resize:vertical; }
 .tournament-form textarea:focus { border-color:var(--purple); box-shadow:0 0 0 3px #a78bfa1c; }
+
+
+/* Spacing, rounded hover surfaces and subtle interaction feedback */
+.tournament-list { display: grid; gap: 8px; }
+.tournament-open {
+  min-width: 0;
+  padding: 15px 14px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  transition: background-color .18s ease, border-color .18s ease, border-radius .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.tournament-open:hover {
+  border-color: #3b3458;
+  border-radius: 17px;
+  background: #1b1c2a;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px #0002;
+}
+.panel { transition: border-color .18s ease, box-shadow .18s ease; }
+.panel:hover { border-color: #353149; box-shadow: 0 8px 24px #00000018; }
+.stat-card {
+  transition: transform .18s ease, border-color .18s ease, border-radius .18s ease, box-shadow .18s ease;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  border-color: #51446f;
+  border-radius: 18px;
+  box-shadow: 0 10px 26px #0003;
+}
+.primary, .secondary-action, .panel-footer, .nav-item, .icon-btn, .category-choice, .link-btn {
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, border-radius .18s ease, transform .18s ease, filter .18s ease;
+}
+.primary:hover, .secondary-action:hover, .panel-footer:hover, .icon-btn:hover, .category-choice:hover { border-radius: 13px; }
+.primary:hover, .secondary-action:hover { transform: translateY(-1px); }
+.activity-item, .detail-run-row, .pending-run { padding-top: 15px; padding-bottom: 15px; }
+.detail-grid { gap: 20px; margin: 20px 0; }
+.tournament-detail-page > .panel, .tournament-detail-page > .tournament-hero { margin-bottom: 18px; }
+.tournament-detail-page > .tournament-hero { margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
