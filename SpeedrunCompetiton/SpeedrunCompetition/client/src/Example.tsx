@@ -164,6 +164,8 @@ export default function App() {
   const [createStep, setCreateStep] = useState(1);
 
   const [tournaments, setTournaments] = useState<TournamentItem[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [canModerate, setCanModerate] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -201,6 +203,7 @@ export default function App() {
       setError("");
       const response = await tournamentServiceClient.list({});
       setTournaments(response.tournaments);
+      setIsAdmin(response.isAdmin);
     } catch (err) {
       console.error("Erreur de chargement des tournois :", err);
       setError("Impossible de charger les tournois. Vérifie que le serveur est démarré.");
@@ -287,6 +290,7 @@ export default function App() {
     setEndDateInput(tournament.endsAt ? new Date(tournament.endsAt).toISOString().slice(0, 16) : "");
     setDescriptionInput(tournament.description ?? "");
     setRulesInput(tournament.rules ?? "");
+    setCanModerate(false);
     try {
       const response = await runServiceClient.listByTournament({ tournamentId: tournament.id });
       setApprovedRuns(response.submissions);
@@ -297,8 +301,10 @@ export default function App() {
     try {
       const response = await runServiceClient.listPending({ tournamentId: tournament.id });
       setPendingRuns(response.submissions);
+      setCanModerate(true);
     } catch {
       setPendingRuns([]);
+      setCanModerate(false);
     }
   }
 
@@ -540,17 +546,19 @@ setRunMessage("Paramètres du tournoi enregistrés.");
 
         <div className="side-separator"/>
         <div className="nav-label">RACCOURCIS</div>
-        <button
-          className="nav-item"
-          onClick={() => {
-            setError("");
-            setCreateStep(1);
-            setCreateOpen(true);
-          }}
-        >
-          <span className="mini-plus"><Icon name="plus" size={15}/></span>
-          <span>Créer un tournoi</span>
-        </button>
+        {isAdmin && (
+          <button
+            className="nav-item"
+            onClick={() => {
+              setError("");
+              setCreateStep(1);
+              setCreateOpen(true);
+            }}
+          >
+            <span className="mini-plus"><Icon name="plus" size={15}/></span>
+            <span>Créer un tournoi</span>
+          </button>
+        )}
         <button className="nav-item" onClick={() => setSection("Classement")}>
           <Icon name="chart"/><span>Records récents</span>
         </button>
@@ -559,7 +567,7 @@ setRunMessage("Paramètres du tournoi enregistrés.");
           <div className="online"><i/> Connexion au serveur</div>
           <div className="profile">
             <div className="profile-avatar">DG</div>
-            <div><b>Deltagab</b><span>Administrateur</span></div>
+            <div><b>Deltagab</b><span>{isAdmin ? "Administrateur" : "Membre"}</span></div>
             <button aria-label="Options"><Icon name="more"/></button>
           </div>
         </div>
@@ -612,16 +620,18 @@ setRunMessage("Paramètres du tournoi enregistrés.");
                     : "Retrouve les tournois enregistrés pour ta communauté."}
                 </p>
               </div>
-              <button
-                className="primary"
-                onClick={() => {
-                  setError("");
-                  setCreateStep(1);
-                  setCreateOpen(true);
-                }}
-              >
-                <Icon name="plus"/> Créer un tournoi
-              </button>
+              {isAdmin && (
+                <button
+                  className="primary"
+                  onClick={() => {
+                    setError("");
+                    setCreateStep(1);
+                    setCreateOpen(true);
+                  }}
+                >
+                  <Icon name="plus"/> Créer un tournoi
+                </button>
+              )}
             </section>
 
             {section === "Dashboard" && (
@@ -801,7 +811,7 @@ setRunMessage("Paramètres du tournoi enregistrés.");
                 <p className="detail-help">Entre ton meilleur temps et ajoute une preuve vidéo YouTube. La run sera vérifiée par un modérateur avant d'être classée.</p>
                 <form className="detail-form" onSubmit={submitRun}>
                   <label>Temps réalisé<input value={runTime} onChange={(e) => setRunTime(e.target.value)} placeholder="12:34.567" required /></label>
-                  <label>Vidéo YouTube<input type="url" value={runVideoUrl} onChange={(e) => setRunVideoUrl(e.target.value)} placeholder="https://youtu.be/..." required /></label>
+                  <label>Vidéo YouTube<input type="url" value={runVideoUrl} onChange={(e) => setRunVideoUrl(e.target.value)} placeholder="https://youtu.be/ID ou youtube.com/watch?v=…" required /></label>
                   <button className="primary" type="submit" disabled={runSaving}>{runSaving ? "Envoi…" : "Envoyer ma run"} <Icon name="arrow" size={16}/></button>
                 </form>
                 {runMessage && <p className="detail-feedback" role="status">{runMessage}</p>}
@@ -826,6 +836,7 @@ setRunMessage("Paramètres du tournoi enregistrés.");
                 </div>
               ) : <p className="empty">Aucune run validée pour le moment. Sois le premier à entrer dans le classement !</p>}
             </section>
+            {canModerate && (
             <section className="panel">
               <div className="panel-head"><div><div className="kicker">MODÉRATION</div><h2>Soumissions en attente</h2></div><span className="panel-count">{pendingRuns.length}</span></div>
               {pendingRuns.length ? pendingRuns.map((run) => (
@@ -834,8 +845,10 @@ setRunMessage("Paramètres du tournoi enregistrés.");
                   <input aria-label="Commentaire de modération" value={moderatorComment[run.id] ?? ""} onChange={(e) => setModeratorComment((current) => ({ ...current, [run.id]: e.target.value }))} placeholder="Commentaire (facultatif)" />
                   <div className="pending-actions"><button className="secondary-action" onClick={() => void reviewRun(run.id, false)}>Refuser</button><button className="primary" onClick={() => void reviewRun(run.id, true)}>Valider</button></div>
                 </div>
-              )) : <p className="empty">Aucune soumission en attente, ou tu n'as pas les droits de modération sur ce tournoi.</p>}
+              )) : <p className="empty">Aucune soumission en attente.</p>}
             </section>
+            )}
+            {isAdmin && (
             <section className="panel">
               <div className="panel-head"><div><div className="kicker">ADMINISTRATION</div><h2>Paramètres du tournoi</h2></div></div>
               <p className="detail-help">Les identifiants ajoutés ici pourront modérer les runs de ce tournoi, même si ces personnes participent elles-mêmes à la compétition. Seul un administrateur de la communauté peut modifier cette liste et les dates.</p>
@@ -847,6 +860,7 @@ setRunMessage("Paramètres du tournoi enregistrés.");
                 <button className="primary" type="submit" disabled={settingsSaving}>{settingsSaving ? "Enregistrement…" : "Enregistrer les paramètres"}</button>
               </form>
             </section>
+            )}
           </div>
         ) : (
           <div className="page placeholder-page">
