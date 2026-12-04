@@ -13,13 +13,32 @@ import { listRuns, saveRun, updateRun } from "./runRepository";
 import { listTournaments, updateTournament } from "./tournamentRepository";
 import { requireAdmin, requireTournamentModerator } from "./adminAccess";
 
-function isYoutubeUrl(value: string): boolean {
+function normalizeYouTubeUrl(value: string): string | undefined {
   try {
-    const url = new URL(value);
-    return ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com"].includes(url.hostname)
-      && url.protocol === "https:";
+    const url = new URL(value.trim());
+    const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+    if (url.protocol !== "https:") return undefined;
+
+    let videoId = "";
+    if (hostname === "youtu.be") {
+      const firstPathSegment = url.pathname.split("/").filter(Boolean)[0] ?? "";
+      videoId = firstPathSegment === "watch"
+        ? url.searchParams.get("v") ?? ""
+        : firstPathSegment;
+    } else if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com"].includes(hostname)) {
+      if (url.pathname === "/watch") {
+        videoId = url.searchParams.get("v") ?? "";
+      } else {
+        videoId = url.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/)?.[1] ?? "";
+      }
+    } else {
+      return undefined;
+    }
+
+    if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return undefined;
+    return `https://www.youtube.com/watch?v=${videoId}`;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -42,14 +61,15 @@ export class RunService extends RunServiceBase {
     if (Date.now() < Date.parse(tournament.startsAt)) throw new Error("Les soumissions ouvriront à la date de début du tournoi.");
     if (tournament.endsAt && Date.now() > Date.parse(tournament.endsAt)) throw new Error("La période de soumission de ce tournoi est terminée.");
     if (!isValidRunTime(request.time)) throw new Error("Format du temps invalide (ex. 12:34.567).");
-    if (!isYoutubeUrl(request.videoUrl)) throw new Error("Ajoute un lien vidéo YouTube valide en HTTPS.");
+    const normalizedVideoUrl = normalizeYouTubeUrl(request.videoUrl);
+    if (!normalizedVideoUrl) throw new Error("Ajoute un lien vidéo YouTube valide en HTTPS.");
 
     const submission: RunSubmission = {
       id: crypto.randomUUID(),
       tournamentId: request.tournamentId,
       userId: client.userId,
       time: request.time,
-      videoUrl: request.videoUrl,
+      videoUrl: normalizedVideoUrl,
       status: "pending",
       submittedAt: new Date().toISOString(),
       reviewedAt: "",
