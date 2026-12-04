@@ -326,7 +326,8 @@ export default function App() {
       if (currentTournament) setSelectedTournament(currentTournament);
     } catch (err) {
       console.error("Erreur d'envoi de la run :", err);
-      setRunMessage("Impossible d'envoyer la run. Vérifie le format du temps et le lien YouTube.");
+      const details = err instanceof Error ? err.message : String(err);
+      setRunMessage(`Impossible d'envoyer la run : ${details || "erreur inconnue côté serveur"}`);
     } finally {
       setRunSaving(false);
     }
