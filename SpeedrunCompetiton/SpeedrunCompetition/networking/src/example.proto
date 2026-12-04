@@ -71,6 +71,7 @@ message TournamentListRequest {}
 
 message TournamentListResponse {
   repeated Tournament tournaments = 1;
+  bool isAdmin = 2;
 }
 
 message TournamentCreateRequest {
