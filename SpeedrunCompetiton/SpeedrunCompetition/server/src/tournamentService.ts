@@ -13,7 +13,7 @@ import {
   TournamentDeleteResponse,
 } from "@speedruncompetition/gen-shared";
 import { TournamentServiceBase } from "@speedruncompetition/gen-server";
-import { requireAdmin } from "./adminAccess";
+import { isCommunityAdmin, requireAdmin } from "./adminAccess";
 import { findApprovedCategory, listGames } from "./catalogRepository";
 import {
   createTournament,
@@ -59,7 +59,10 @@ export class TournamentService extends TournamentServiceBase {
       normalizedTournaments.length,
     );
   
-    return { tournaments: normalizedTournaments };
+    return {
+      tournaments: normalizedTournaments,
+      isAdmin: await isCommunityAdmin(_client),
+    };
   }
 
   async create(
