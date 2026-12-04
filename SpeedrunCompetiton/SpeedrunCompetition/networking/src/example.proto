@@ -72,6 +72,7 @@ message TournamentListRequest {}
 message TournamentListResponse {
   repeated Tournament tournaments = 1;
   bool isAdmin = 2;
+  repeated string joinedTournamentIds = 3;
 }
 
 message TournamentCreateRequest {
@@ -212,8 +213,12 @@ message RunSubmitRequest {
   string tournamentId = 1;
   string time = 2;
   string videoUrl = 3;
+  bool joinOnly = 4;
 }
-message RunSubmitResponse { RunSubmission submission = 1; }
+message RunSubmitResponse {
+  RunSubmission submission = 1;
+  bool joined = 2;
+}
 message RunListRequest { string tournamentId = 1; }
 message RunListResponse { repeated RunSubmission submissions = 1; }
 message RunReviewRequest {
