@@ -184,6 +184,8 @@ export interface TournamentListResponse {
      * @generated from protobuf field: bool isAdmin = 2
      */
     isAdmin: boolean;
+    /** @generated from protobuf field: repeated string joinedTournamentIds = 3 */
+    joinedTournamentIds: string[];
 }
 /**
  * @generated from protobuf message TournamentCreateRequest
@@ -475,15 +477,17 @@ export interface RunSubmitRequest {
      * @generated from protobuf field: string videoUrl = 3
      */
     videoUrl: string;
+    /** @generated from protobuf field: bool joinOnly = 4 */
+    joinOnly: boolean;
 }
 /**
  * @generated from protobuf message RunSubmitResponse
  */
 export interface RunSubmitResponse {
-    /**
-     * @generated from protobuf field: RunSubmission submission = 1
-     */
+    /** @generated from protobuf field: RunSubmission submission = 1 */
     submission?: RunSubmission;
+    /** @generated from protobuf field: bool joined = 2 */
+    joined: boolean;
 }
 /**
  * @generated from protobuf message RunListRequest
@@ -1098,13 +1102,15 @@ class TournamentListResponse$Type extends MessageType<TournamentListResponse> {
     constructor() {
         super("TournamentListResponse", [
             { no: 1, name: "tournaments", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => Tournament },
-            { no: 2, name: "isAdmin", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
+            { no: 2, name: "isAdmin", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
+            { no: 3, name: "joinedTournamentIds", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ }
         ]);
     }
     create(value?: PartialMessage<TournamentListResponse>): TournamentListResponse {
         const message = globalThis.Object.create((this.messagePrototype!));
         message.tournaments = [];
         message.isAdmin = false;
+        message.joinedTournamentIds = [];
         if (value !== undefined)
             reflectionMergePartial<TournamentListResponse>(this, message, value);
         return message;
@@ -1119,6 +1125,9 @@ class TournamentListResponse$Type extends MessageType<TournamentListResponse> {
                     break;
                 case /* bool isAdmin */ 2:
                     message.isAdmin = reader.bool();
+                    break;
+                case /* repeated string joinedTournamentIds */ 3:
+                    message.joinedTournamentIds.push(reader.string());
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -1138,6 +1147,8 @@ class TournamentListResponse$Type extends MessageType<TournamentListResponse> {
         /* bool isAdmin = 2; */
         if (message.isAdmin !== false)
             writer.tag(2, WireType.Varint).bool(message.isAdmin);
+        for (let i = 0; i < message.joinedTournamentIds.length; i++)
+            writer.tag(3, WireType.LengthDelimited).string(message.joinedTournamentIds[i]);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -2095,7 +2106,8 @@ class RunSubmitRequest$Type extends MessageType<RunSubmitRequest> {
         super("RunSubmitRequest", [
             { no: 1, name: "tournamentId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
             { no: 2, name: "time", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
-            { no: 3, name: "videoUrl", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+            { no: 3, name: "videoUrl", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 4, name: "joinOnly", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
         ]);
     }
     create(value?: PartialMessage<RunSubmitRequest>): RunSubmitRequest {
@@ -2103,6 +2115,7 @@ class RunSubmitRequest$Type extends MessageType<RunSubmitRequest> {
         message.tournamentId = "";
         message.time = "";
         message.videoUrl = "";
+        message.joinOnly = false;
         if (value !== undefined)
             reflectionMergePartial<RunSubmitRequest>(this, message, value);
         return message;
@@ -2120,6 +2133,9 @@ class RunSubmitRequest$Type extends MessageType<RunSubmitRequest> {
                     break;
                 case /* string videoUrl */ 3:
                     message.videoUrl = reader.string();
+                    break;
+                case /* bool joinOnly */ 4:
+                    message.joinOnly = reader.bool();
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -2142,6 +2158,8 @@ class RunSubmitRequest$Type extends MessageType<RunSubmitRequest> {
         /* string videoUrl = 3; */
         if (message.videoUrl !== "")
             writer.tag(3, WireType.LengthDelimited).string(message.videoUrl);
+        if (message.joinOnly !== false)
+            writer.tag(4, WireType.Varint).bool(message.joinOnly);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -2156,11 +2174,13 @@ export const RunSubmitRequest = new RunSubmitRequest$Type();
 class RunSubmitResponse$Type extends MessageType<RunSubmitResponse> {
     constructor() {
         super("RunSubmitResponse", [
-            { no: 1, name: "submission", kind: "message", T: () => RunSubmission }
+            { no: 1, name: "submission", kind: "message", T: () => RunSubmission },
+            { no: 2, name: "joined", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
         ]);
     }
     create(value?: PartialMessage<RunSubmitResponse>): RunSubmitResponse {
         const message = globalThis.Object.create((this.messagePrototype!));
+        message.joined = false;
         if (value !== undefined)
             reflectionMergePartial<RunSubmitResponse>(this, message, value);
         return message;
@@ -2172,6 +2192,9 @@ class RunSubmitResponse$Type extends MessageType<RunSubmitResponse> {
             switch (fieldNo) {
                 case /* RunSubmission submission */ 1:
                     message.submission = RunSubmission.internalBinaryRead(reader, reader.uint32(), options, message.submission);
+                    break;
+                case /* bool joined */ 2:
+                    message.joined = reader.bool();
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -2188,6 +2211,8 @@ class RunSubmitResponse$Type extends MessageType<RunSubmitResponse> {
         /* RunSubmission submission = 1; */
         if (message.submission)
             RunSubmission.internalBinaryWrite(message.submission, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        if (message.joined !== false)
+            writer.tag(2, WireType.Varint).bool(message.joined);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
