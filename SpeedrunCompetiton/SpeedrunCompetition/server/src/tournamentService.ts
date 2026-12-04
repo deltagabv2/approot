@@ -14,6 +14,7 @@ import {
 } from "@speedruncompetition/gen-shared";
 import { TournamentServiceBase } from "@speedruncompetition/gen-server";
 import { isCommunityAdmin, requireAdmin } from "./adminAccess";
+import { listTournamentParticipants } from "./participantRepository";
 import { findApprovedCategory, listGames } from "./catalogRepository";
 import {
   createTournament,
@@ -59,10 +60,9 @@ export class TournamentService extends TournamentServiceBase {
       normalizedTournaments.length,
     );
   
-    return {
-      tournaments: normalizedTournaments,
-      isAdmin: await isCommunityAdmin(_client),
-    };
+    const participantMap = await listTournamentParticipants();
+    const joinedTournamentIds = Object.entries(participantMap).filter(([, ids]) => ids.includes(_client.userId)).map(([id]) => id);
+    return { tournaments: normalizedTournaments, isAdmin: await isCommunityAdmin(_client), joinedTournamentIds };
   }
 
   async create(
