@@ -1191,3 +1191,9 @@ nav {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.joined-feedback { color: #86e2b3; }
+.join-modal h2 { margin: 8px 0 10px; font: 600 22px "Space Grotesk",sans-serif; }
+.join-modal .modal-symbol { display:grid; place-items:center; }
+.join-modal .modal-action { display:flex; align-items:center; justify-content:center; gap:9px; }
+.join-modal .modal-cancel { width:100%; margin-top:9px; }

@@ -10,6 +10,7 @@ import {
 } from "@speedruncompetition/gen-shared";
 import { RunServiceBase } from "@speedruncompetition/gen-server";
 import { listRuns, saveRun, updateRun } from "./runRepository";
+import { addTournamentParticipant, listTournamentParticipants } from "./participantRepository";
 import { listTournaments, updateTournament } from "./tournamentRepository";
 import { requireAdmin, requireTournamentModerator } from "./adminAccess";
 
@@ -58,6 +59,18 @@ export class RunService extends RunServiceBase {
   async submit(request: RunSubmitRequest, client: Client): Promise<RunSubmitResponse> {
     const tournament = (await listTournaments()).find((item) => item.id === request.tournamentId);
     if (!tournament) throw new Error("Tournoi introuvable.");
+    const participantMap = await listTournamentParticipants();
+    const alreadyJoined = (participantMap[tournament.id] ?? []).includes(client.userId);
+    if (request.joinOnly) {
+      if (!alreadyJoined) {
+        const runs = await listRuns();
+        const hadSubmittedRun = runs.some((run) => run.tournamentId === tournament.id && run.userId === client.userId);
+        await addTournamentParticipant(tournament.id, client.userId);
+        if (!hadSubmittedRun) await updateTournament({ ...tournament, entrants: tournament.entrants + 1 });
+      }
+      return { joined: true };
+    }
+    if (!alreadyJoined) throw new Error("Rejoins ce tournoi avant de soumettre une run.");
     if (Date.now() < Date.parse(tournament.startsAt)) throw new Error("Les soumissions ouvriront à la date de début du tournoi.");
     if (tournament.endsAt && Date.now() > Date.parse(tournament.endsAt)) throw new Error("La période de soumission de ce tournoi est terminée.");
     if (!isValidRunTime(request.time)) throw new Error("Format du temps invalide (ex. 12:34.567).");
@@ -76,12 +89,8 @@ export class RunService extends RunServiceBase {
       reviewerId: "",
       moderatorComment: "",
     };
-    const alreadyEntered = (await listRuns()).some((run) => run.tournamentId === tournament.id && run.userId === client.userId);
     await saveRun(submission);
-    if (!alreadyEntered) {
-      await updateTournament({ ...tournament, entrants: tournament.entrants + 1 });
-    }
-    return { submission };
+    return { submission, joined: true };
   }
 
   async listByTournament(request: RunListRequest, _client: Client): Promise<RunListResponse> {

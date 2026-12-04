@@ -165,6 +165,10 @@ export default function App() {
 
   const [tournaments, setTournaments] = useState<TournamentItem[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [joinedTournamentIds, setJoinedTournamentIds] = useState<string[]>([]);
+  const [isJoined, setIsJoined] = useState(false);
+  const [joinPromptOpen, setJoinPromptOpen] = useState(false);
+  const [joinSaving, setJoinSaving] = useState(false);
   const [canModerate, setCanModerate] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -204,6 +208,7 @@ export default function App() {
       const response = await tournamentServiceClient.list({});
       setTournaments(response.tournaments);
       setIsAdmin(response.isAdmin);
+      setJoinedTournamentIds(response.joinedTournamentIds ?? []);
     } catch (err) {
       console.error("Erreur de chargement des tournois :", err);
       setError("Impossible de charger les tournois. Vérifie que le serveur est démarré.");
@@ -284,6 +289,8 @@ export default function App() {
 
   async function openTournament(tournament: TournamentItem) {
     setSelectedTournament(tournament);
+    setIsJoined(joinedTournamentIds.includes(tournament.id));
+    setJoinPromptOpen(false);
     setSection("Détail tournoi");
     setRunMessage("");
     setModeratorIdsInput((tournament.authorizedAdminIds ?? []).join(", "));
@@ -311,10 +318,11 @@ export default function App() {
   async function submitRun(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedTournament) return;
+    if (!isJoined) { setJoinPromptOpen(true); return; }
     try {
       setRunSaving(true);
       setRunMessage("");
-      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim() });
+      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), joinOnly: false });
       setRunTime("");
       setRunVideoUrl("");
       setRunMessage("Run envoyée ! Elle apparaîtra dans le classement après validation.");
@@ -331,6 +339,27 @@ export default function App() {
     } finally {
       setRunSaving(false);
     }
+  }
+
+  async function joinTournamentAndSubmit() {
+    if (!selectedTournament) return;
+    try {
+      setJoinSaving(true);
+      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: "", videoUrl: "", joinOnly: true });
+      setIsJoined(true);
+      setJoinedTournamentIds((ids) => ids.includes(selectedTournament.id) ? ids : [...ids, selectedTournament.id]);
+      setTournaments((items) => items.map((item) => item.id === selectedTournament.id ? { ...item, entrants: item.entrants + 1 } : item));
+      setSelectedTournament((item) => item ? { ...item, entrants: item.entrants + 1 } : item);
+      setJoinPromptOpen(false);
+      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), joinOnly: false });
+      setRunTime(""); setRunVideoUrl("");
+      setRunMessage("Inscription confirmée et run envoyée ! Elle apparaîtra dans le classement après validation.");
+      await loadTournaments();
+    } catch (err) {
+      console.error("Erreur d'inscription ou d'envoi :", err);
+      setRunMessage(`Inscription effectuée, mais impossible d'envoyer la run : ${err instanceof Error ? err.message : String(err)}`);
+      setJoinPromptOpen(false); await loadTournaments();
+    } finally { setJoinSaving(false); }
   }
 
   async function reviewRun(submissionId: string, approved: boolean) {
@@ -816,6 +845,7 @@ setRunMessage("Paramètres du tournoi enregistrés.");
                   <button className="primary" type="submit" disabled={runSaving}>{runSaving ? "Envoi…" : "Envoyer ma run"} <Icon name="arrow" size={16}/></button>
                 </form>
                 {runMessage && <p className="detail-feedback" role="status">{runMessage}</p>}
+                {isJoined && <p className="detail-feedback joined-feedback">✓ Tu participes à ce tournoi.</p>}
               </article>
               <article className="panel">
                 <div className="panel-head"><div><div className="kicker">RÈGLEMENT</div><h2>Règles du tournoi</h2></div></div>
@@ -881,6 +911,8 @@ setRunMessage("Paramètres du tournoi enregistrés.");
           </div>
         )}
       </main>
+
+      {joinPromptOpen && selectedTournament && <div className="modal-backdrop" role="presentation"><section className="modal join-modal" role="dialog" aria-modal="true" aria-labelledby="join-title"><button className="modal-close" type="button" aria-label="Fermer" onClick={() => setJoinPromptOpen(false)}>×</button><div className="modal-symbol"><Icon name="users" size={24}/></div><div className="kicker">PARTICIPATION</div><h2 id="join-title">Rejoindre le tournoi ?</h2><p>Tu ne participes pas encore à « {selectedTournament.title} ». Rejoins le tournoi pour enregistrer ta participation et envoyer ta run.</p><button className="primary modal-action" type="button" disabled={joinSaving} onClick={() => void joinTournamentAndSubmit()}>{joinSaving ? "Inscription…" : "Rejoindre et envoyer ma run"} <Icon name="arrow" size={16}/></button><button className="secondary-action modal-cancel" type="button" disabled={joinSaving} onClick={() => setJoinPromptOpen(false)}>Pas maintenant</button></section></div>}
 
       {createOpen && (
         <div
