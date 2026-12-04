@@ -180,6 +180,10 @@ export interface TournamentListResponse {
      * @generated from protobuf field: repeated Tournament tournaments = 1
      */
     tournaments: Tournament[];
+    /**
+     * @generated from protobuf field: bool isAdmin = 2
+     */
+    isAdmin: boolean;
 }
 /**
  * @generated from protobuf message TournamentCreateRequest
@@ -1093,12 +1097,14 @@ export const TournamentListRequest = new TournamentListRequest$Type();
 class TournamentListResponse$Type extends MessageType<TournamentListResponse> {
     constructor() {
         super("TournamentListResponse", [
-            { no: 1, name: "tournaments", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => Tournament }
+            { no: 1, name: "tournaments", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => Tournament },
+            { no: 2, name: "isAdmin", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
         ]);
     }
     create(value?: PartialMessage<TournamentListResponse>): TournamentListResponse {
         const message = globalThis.Object.create((this.messagePrototype!));
         message.tournaments = [];
+        message.isAdmin = false;
         if (value !== undefined)
             reflectionMergePartial<TournamentListResponse>(this, message, value);
         return message;
@@ -1110,6 +1116,9 @@ class TournamentListResponse$Type extends MessageType<TournamentListResponse> {
             switch (fieldNo) {
                 case /* repeated Tournament tournaments */ 1:
                     message.tournaments.push(Tournament.internalBinaryRead(reader, reader.uint32(), options));
+                    break;
+                case /* bool isAdmin */ 2:
+                    message.isAdmin = reader.bool();
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -1126,6 +1135,9 @@ class TournamentListResponse$Type extends MessageType<TournamentListResponse> {
         /* repeated Tournament tournaments = 1; */
         for (let i = 0; i < message.tournaments.length; i++)
             Tournament.internalBinaryWrite(message.tournaments[i], writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        /* bool isAdmin = 2; */
+        if (message.isAdmin !== false)
+            writer.tag(2, WireType.Varint).bool(message.isAdmin);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
