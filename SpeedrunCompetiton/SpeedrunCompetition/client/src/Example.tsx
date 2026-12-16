@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
+import { rootClient } from "@rootsdk/client-app";
 import {
   tournamentServiceClient,
   TournamentServiceClientEvent,
@@ -98,14 +99,7 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 const nav = [
   { label: "Dashboard", icon: "grid" as const },
   { label: "Tournois", icon: "trophy" as const },
-  { label: "Classement", icon: "chart" as const },
   { label: "Jeux", icon: "game" as const },
-];
-
-const runners = [
-  { rank: "01", name: "Nexu", game: "Celeste", time: "28:41.52", initials: "NX", tone: "violet", trend: "+2" },
-  { rank: "02", name: "Kiro", game: "Minecraft", time: "12:08.319", initials: "KI", tone: "cyan", trend: "—" },
-  { rank: "03", name: "Luma", game: "Hollow Knight", time: "34:52.10", initials: "LU", tone: "orange", trend: "+1" },
 ];
 
 function Stat({
@@ -178,6 +172,8 @@ export default function App() {
   const [pendingRuns, setPendingRuns] = useState<any[]>([]);
   const [runTime, setRunTime] = useState("");
   const [runVideoUrl, setRunVideoUrl] = useState("");
+  const [runVideoUploadToken, setRunVideoUploadToken] = useState("");
+  const [videoUploading, setVideoUploading] = useState(false);
   const [runMessage, setRunMessage] = useState("");
   const [runSaving, setRunSaving] = useState(false);
   const [moderatorIdsInput, setModeratorIdsInput] = useState("");
@@ -201,6 +197,10 @@ export default function App() {
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [loadingGames, setLoadingGames] = useState(false);
   const [loadingCategories, setLoadingCategories] = useState(false);
+  const [browseGame, setBrowseGame] = useState<GameOption | null>(null);
+  const [browseCategories, setBrowseCategories] = useState<CategoryOption[]>([]);
+  const [browseCategoryId, setBrowseCategoryId] = useState("");
+  const [videoModalUrl, setVideoModalUrl] = useState("");
 
   async function loadTournaments() {
     try {
@@ -315,6 +315,27 @@ export default function App() {
     }
   }
 
+  async function chooseRunVideo() {
+    try {
+      setVideoUploading(true);
+      setRunMessage("");
+      const response = await rootClient.assets.fileUpload({ fileType: "all", multiple: false });
+      const token = response.tokens?.[0];
+      if (!token) {
+        setRunMessage("Aucun fichier vidéo n’a été sélectionné.");
+        return;
+      }
+      setRunVideoUploadToken(token);
+      setRunVideoUrl("");
+      setRunMessage("Fichier sélectionné. Il sera enregistré avec ta run.");
+    } catch (err) {
+      console.error("Erreur de sélection de la vidéo :", err);
+      setRunMessage("Impossible de sélectionner le fichier. Vérifie les autorisations Root.");
+    } finally {
+      setVideoUploading(false);
+    }
+  }
+
   async function submitRun(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedTournament) return;
@@ -322,9 +343,10 @@ export default function App() {
     try {
       setRunSaving(true);
       setRunMessage("");
-      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), joinOnly: false });
+      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), videoUploadToken: runVideoUploadToken, joinOnly: false });
       setRunTime("");
       setRunVideoUrl("");
+      setRunVideoUploadToken("");
       setRunMessage("Run envoyée ! Elle apparaîtra dans le classement après validation.");
       const pendingResponse = await runServiceClient.listPending({ tournamentId: selectedTournament.id }).catch(() => ({ submissions: [] }));
       setPendingRuns(pendingResponse.submissions);
@@ -351,8 +373,8 @@ export default function App() {
       setTournaments((items) => items.map((item) => item.id === selectedTournament.id ? { ...item, entrants: item.entrants + 1 } : item));
       setSelectedTournament((item) => item ? { ...item, entrants: item.entrants + 1 } : item);
       setJoinPromptOpen(false);
-      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), joinOnly: false });
-      setRunTime(""); setRunVideoUrl("");
+      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), videoUploadToken: runVideoUploadToken, joinOnly: false });
+      setRunTime(""); setRunVideoUrl(""); setRunVideoUploadToken("");
       setRunMessage("Inscription confirmée et run envoyée ! Elle apparaîtra dans le classement après validation.");
       await loadTournaments();
     } catch (err) {
@@ -423,6 +445,37 @@ setRunMessage("Paramètres du tournoi enregistrés.");
       .toLowerCase()
       .includes(query.toLowerCase())
   );
+
+  async function openGameCategories(selectedGame: GameOption) {
+    setBrowseGame(selectedGame);
+    setBrowseCategoryId("");
+    setBrowseCategories([]);
+    setLoadingCategories(true);
+    try {
+      const response = await catalogServiceClient.listCategories({ gameId: selectedGame.id, search: "" });
+      setBrowseCategories(response.categories);
+    } catch (err) {
+      console.error("Erreur de chargement des catégories :", err);
+      setError("Impossible de charger les catégories de ce jeu.");
+    } finally {
+      setLoadingCategories(false);
+    }
+  }
+
+  function getVideoEmbedUrl(value: string): string {
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
+      let id = "";
+      if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] ?? "";
+      else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+        id = url.pathname === "/watch" ? url.searchParams.get("v") ?? "" : url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1] ?? "";
+      }
+      return /^[\w-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1` : value;
+    } catch {
+      return value;
+    }
+  }
 
   async function handleGameChange(selectedGameId: string) {
     const selectedGame = games.find((item) => item.id === selectedGameId);
@@ -589,10 +642,6 @@ setRunMessage("Paramètres du tournoi enregistrés.");
             <span>Créer un tournoi</span>
           </button>
         )}
-        <button className="nav-item" onClick={() => setSection("Classement")}>
-          <Icon name="chart"/><span>Records récents</span>
-        </button>
-
         <div className="sidebar-bottom">
           <div className="online"><i/> Connexion au serveur</div>
           <div className="profile">
@@ -773,53 +822,71 @@ setRunMessage("Paramètres du tournoi enregistrés.");
               )}
             </section>
 
-            {section === "Dashboard" && (
-              <section className="panel leaderboard">
-                <div className="panel-head">
-                  <div>
-                    <div className="kicker">LES PLUS RAPIDES</div>
-                    <h2>Top speedrunners</h2>
-                  </div>
-                  <button className="link-btn" onClick={() => setSection("Classement")}>
-                    Classement complet <Icon name="arrow" size={15}/>
-                  </button>
-                </div>
-                <div className="table-wrap">
-                  <div className="table-head">
-                    <span>RANG</span>
-                    <span>SPEEDRUNNER</span>
-                    <span>JEU PRINCIPAL</span>
-                    <span>MEILLEUR TEMPS</span>
-                    <span>TENDANCE</span>
-                  </div>
-                  {runners.map((r) => (
-                    <div className="runner-row" key={r.name}>
-                      <span className={`rank ${r.rank === "01" ? "gold" : ""}`}>{r.rank}</span>
-                      <div className="runner-name">
-                        <div className={`avatar ${r.tone}`}>{r.initials}</div>
-                        <b>{r.name}</b>
-                      </div>
-                      <span className="runner-game">{r.game}</span>
-                      <strong className="runner-time">{r.time}</strong>
-                      <span className={`trend ${r.trend.startsWith("+") ? "up" : ""}`}>
-                        {r.trend.startsWith("+") ? "↗ " : ""}{r.trend}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <div className="table-footer">
-                  <span><i/> Classement de démonstration — pas encore connecté</span>
-                  <button className="link-btn" onClick={() => setSection("Classement")}>
-                    Voir tous les records <Icon name="arrow" size={15}/>
-                  </button>
-                </div>
-              </section>
-            )}
-
             <footer className="page-footer">
               <span>SpeedrunApp <b>·</b> Communauté, compétition, records.</span>
               <span>Fait pour les chasseurs de PB <em>♥</em></span>
             </footer>
+          </div>
+        ) : section === "Jeux" ? (
+          <div className="page games-page">
+            <section className="welcome">
+              <div>
+                <div className="eyebrow"><i/> CATALOGUE COMMUNAUTAIRE</div>
+                <h1>Explore les <em>jeux</em></h1>
+                <p>Choisis un jeu, puis une catégorie pour retrouver les tournois correspondants.</p>
+              </div>
+              {browseGame && <button className="secondary-action" onClick={() => { setBrowseGame(null); setBrowseCategoryId(""); }}>Tous les jeux</button>}
+            </section>
+            {!browseGame ? (
+              loadingGames ? <p className="empty">Chargement des jeux…</p> : (
+                <div className="game-card-grid">
+                  {games.map((item) => {
+                    const count = tournaments.filter((t) => t.gameId === item.id).length;
+                    return (
+                      <button className="game-card panel" key={item.id} onClick={() => void openGameCategories(item)}>
+                        <span className="game-card-icon"><Icon name="game" size={25}/></span>
+                        <span className="game-card-copy"><b>{item.name}</b><small>{count} tournoi{count > 1 ? "s" : ""}</small></span>
+                        <Icon name="arrow"/>
+                      </button>
+                    );
+                  })}
+                  {!games.length && <p className="empty">Aucun jeu approuvé dans le catalogue pour le moment.</p>}
+                </div>
+              )
+            ) : (
+              <>
+                <div className="games-breadcrumb"><button className="link-btn" onClick={() => { setBrowseGame(null); setBrowseCategoryId(""); }}>Jeux</button><span>/</span><b>{browseGame.name}</b></div>
+                <section className="panel games-category-panel">
+                  <div className="panel-head"><div><div className="kicker">CATÉGORIES</div><h2>{browseGame.name}</h2></div></div>
+                  {loadingCategories ? <p className="empty">Chargement des catégories…</p> : (
+                    <div className="category-choice-list">
+                      <button className={`category-choice ${browseCategoryId === "" ? "selected" : ""}`} onClick={() => setBrowseCategoryId("")}>
+                        <span className="category-choice-icon"><Icon name="grid"/></span><span><b>Toutes les catégories</b><small>Afficher tous les tournois de ce jeu</small></span><span className="category-choice-check">{browseCategoryId === "" ? "✓" : ""}</span>
+                      </button>
+                      {browseCategories.map((item) => (
+                        <button className={`category-choice ${browseCategoryId === item.id ? "selected" : ""}`} key={item.id} onClick={() => setBrowseCategoryId(item.id)}>
+                          <span className="category-choice-icon"><Icon name="trophy"/></span><span><b>{item.name}</b><small>{tournaments.filter((t) => t.gameId === browseGame.id && t.categoryId === item.id).length} tournoi(s)</small></span><span className="category-choice-check">{browseCategoryId === item.id ? "✓" : ""}</span>
+                        </button>
+                      ))}
+                      {!browseCategories.length && <p className="empty">Aucune catégorie approuvée pour ce jeu.</p>}
+                    </div>
+                  )}
+                </section>
+                <section className="panel games-tournaments-panel">
+                  <div className="panel-head"><div><div className="kicker">TOURNOIS DISPONIBLES</div><h2>{browseCategoryId ? browseCategories.find((c) => c.id === browseCategoryId)?.name : "Tous les tournois"}</h2></div></div>
+                  <div className="tournament-list">
+                    {tournaments.filter((t) => t.gameId === browseGame.id && (!browseCategoryId || t.categoryId === browseCategoryId)).map((t) => (
+                      <button className="tournament tournament-open" key={t.id} onClick={() => void openTournament(t)}>
+                        <div className="game-icon purple">{browseGame.name.split(/\s+/).map((part) => part[0] ?? "").join("").slice(0,2).toUpperCase()}</div>
+                        <div className="tournament-info"><b>{t.title}</b><div className="meta">{t.category}</div><div className="tournament-foot"><span className="date"><Icon name="calendar" size={13}/>{formatTournamentDate(t.startsAt)}</span><span className="status"><i/>{t.status}</span></div></div>
+                        <div className="entrants"><Icon name="users" size={15}/><b>{t.entrants}</b></div><Icon name="arrow" size={16}/>
+                      </button>
+                    ))}
+                    {!tournaments.some((t) => t.gameId === browseGame.id && (!browseCategoryId || t.categoryId === browseCategoryId)) && <p className="empty">Aucun tournoi ne correspond à cette sélection pour le moment.</p>}
+                  </div>
+                </section>
+              </>
+            )}
           </div>
         ) : section === "Détail tournoi" && selectedTournament ? (
           <div className="page tournament-detail-page">
@@ -841,7 +908,9 @@ setRunMessage("Paramètres du tournoi enregistrés.");
                 <p className="detail-help">Entre ton meilleur temps et ajoute une preuve vidéo YouTube. La run sera vérifiée par un modérateur avant d'être classée.</p>
                 <form className="detail-form" onSubmit={submitRun}>
                   <label>Temps réalisé<input value={runTime} onChange={(e) => setRunTime(e.target.value)} placeholder="12:34.567" required /></label>
-                  <label>Vidéo YouTube<input type="url" value={runVideoUrl} onChange={(e) => setRunVideoUrl(e.target.value)} placeholder="https://youtu.be/ID ou youtube.com/watch?v=…" required /></label>
+                  <label>Lien vidéo YouTube (facultatif si tu ajoutes un fichier)<input type="url" value={runVideoUrl} onChange={(e) => { setRunVideoUrl(e.target.value); setRunVideoUploadToken(""); }} placeholder="https://youtu.be/ID ou youtube.com/watch?v=…" required={!runVideoUploadToken} /></label>
+                  <div className="video-upload-row"><button className="secondary-action" type="button" disabled={videoUploading} onClick={() => void chooseRunVideo()}>{videoUploading ? "Sélection…" : "Choisir un fichier vidéo dans Root"}</button>{runVideoUploadToken && <span className="video-upload-success">✓ Fichier prêt à envoyer</span>}</div>
+                  {runVideoUrl && <button className="video-preview-link" type="button" onClick={() => setVideoModalUrl(runVideoUrl)}>▶ Prévisualiser la vidéo</button>}
                   <button className="primary" type="submit" disabled={runSaving}>{runSaving ? "Envoi…" : "Envoyer ma run"} <Icon name="arrow" size={16}/></button>
                 </form>
                 {runMessage && <p className="detail-feedback" role="status">{runMessage}</p>}
@@ -861,7 +930,7 @@ setRunMessage("Paramètres du tournoi enregistrés.");
                 <div className="detail-run-list">
                   {[...approvedRuns].sort((a, b) => runTimeToMilliseconds(a.time) - runTimeToMilliseconds(b.time)).map((run, index) => (
                     <div className="detail-run-row" key={run.id}>
-                      <b className="detail-rank">#{index + 1}</b><span className="detail-run-user">{run.userId}</span><strong>{run.time}</strong><a href={run.videoUrl} target="_blank" rel="noreferrer">Voir la preuve ↗</a>
+                      <b className="detail-rank">#{index + 1}</b><span className="detail-run-user">{run.userId}</span><strong>{run.time}</strong><button className="video-preview-link" type="button" onClick={() => setVideoModalUrl(run.videoUrl)}>▶ Voir la vidéo</button>
                     </div>
                   ))}
                 </div>
@@ -872,7 +941,7 @@ setRunMessage("Paramètres du tournoi enregistrés.");
               <div className="panel-head"><div><div className="kicker">MODÉRATION</div><h2>Soumissions en attente</h2></div><span className="panel-count">{pendingRuns.length}</span></div>
               {pendingRuns.length ? pendingRuns.map((run) => (
                 <div className="pending-run" key={run.id}>
-                  <div><b>{run.userId}</b><span>{run.time} · <a href={run.videoUrl} target="_blank" rel="noreferrer">Ouvrir la vidéo ↗</a></span></div>
+                  <div><b>{run.userId}</b><span>{run.time} · <button className="video-preview-link" type="button" onClick={() => setVideoModalUrl(run.videoUrl)}>▶ Ouvrir la vidéo</button></span></div>
                   <input aria-label="Commentaire de modération" value={moderatorComment[run.id] ?? ""} onChange={(e) => setModeratorComment((current) => ({ ...current, [run.id]: e.target.value }))} placeholder="Commentaire (facultatif)" />
                   <div className="pending-actions"><button className="secondary-action" onClick={() => void reviewRun(run.id, false)}>Refuser</button><button className="primary" onClick={() => void reviewRun(run.id, true)}>Valider</button></div>
                 </div>
@@ -912,6 +981,7 @@ setRunMessage("Paramètres du tournoi enregistrés.");
         )}
       </main>
 
+      {videoModalUrl && <div className="modal-backdrop video-modal-backdrop" role="presentation" onClick={() => setVideoModalUrl("")}><section className="modal video-modal" role="dialog" aria-modal="true" aria-label="Lecture de la vidéo" onClick={(event) => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Fermer" onClick={() => setVideoModalUrl("")}>×</button><div className="kicker">PREUVE VIDÉO</div><h2>Vidéo de la run</h2><div className="video-frame">{getVideoEmbedUrl(videoModalUrl).includes("youtube-nocookie.com/embed/") ? <iframe src={getVideoEmbedUrl(videoModalUrl)} title="Vidéo de la run" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> : <video src={videoModalUrl} controls autoPlay />}</div><a className="video-fallback-link" href={videoModalUrl} target="_blank" rel="noreferrer">Ouvrir la source dans un nouvel onglet ↗</a></section></div>}
       {joinPromptOpen && selectedTournament && <div className="modal-backdrop" role="presentation"><section className="modal join-modal" role="dialog" aria-modal="true" aria-labelledby="join-title"><button className="modal-close" type="button" aria-label="Fermer" onClick={() => setJoinPromptOpen(false)}>×</button><div className="modal-symbol"><Icon name="users" size={24}/></div><div className="kicker">PARTICIPATION</div><h2 id="join-title">Rejoindre le tournoi ?</h2><p>Tu ne participes pas encore à « {selectedTournament.title} ». Rejoins le tournoi pour enregistrer ta participation et envoyer ta run.</p><button className="primary modal-action" type="button" disabled={joinSaving} onClick={() => void joinTournamentAndSubmit()}>{joinSaving ? "Inscription…" : "Rejoindre et envoyer ma run"} <Icon name="arrow" size={16}/></button><button className="secondary-action modal-cancel" type="button" disabled={joinSaving} onClick={() => setJoinPromptOpen(false)}>Pas maintenant</button></section></div>}
 
       {createOpen && (

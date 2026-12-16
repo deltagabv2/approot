@@ -1241,3 +1241,54 @@ nav {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+
+/* Game catalogue browsing */
+.game-card-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+.game-card { display:flex; align-items:center; gap:13px; width:100%; min-width:0; padding:17px; border:1px solid var(--border); color:#f3f1fb; text-align:left; cursor:pointer; }
+.game-card:hover { border-color:#65518e; background:#1b1c2a; transform:translateY(-2px); }
+.game-card-icon { display:grid; place-items:center; width:46px; height:46px; flex-shrink:0; border-radius:12px; color:#c8b7ff; background:#30264c; }
+.game-card-copy { display:grid; flex:1; gap:5px; min-width:0; }
+.game-card-copy b { overflow:hidden; font:600 14px "Space Grotesk",sans-serif; text-overflow:ellipsis; }
+.game-card-copy small { color:var(--muted); font-size:11px; }
+.games-breadcrumb { display:flex; align-items:center; gap:10px; margin:4px 0 16px; color:var(--muted); font-size:12px; }
+.games-breadcrumb b { color:#eee; }
+.games-category-panel,.games-tournaments-panel { margin-bottom:18px; }
+.games-category-panel .category-choice-list { grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+.games-tournaments-panel { padding-bottom:8px; }
+
+/* Native date/time picker: clicking the field opens the browser calendar */
+.tournament-form input[type="datetime-local"], .detail-form input[type="datetime-local"] {
+  color-scheme:dark;
+  min-height:42px;
+  cursor:pointer;
+}
+.tournament-form input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+.detail-form input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  cursor:pointer;
+  opacity:.9;
+  filter:invert(.8) sepia(.25) saturate(1.5);
+}
+.tournament-form input[type="datetime-local"]:focus,
+.detail-form input[type="datetime-local"]:focus {
+  border-color:var(--purple);
+  box-shadow:0 0 0 3px #a78bfa1c;
+}
+
+/* In-app video viewer */
+.video-preview-link { width:max-content; padding:7px 10px; border:1px solid #443760; border-radius:8px; color:#c9b9ff; background:#211d31; font-size:11px; }
+.video-preview-link:hover { border-color:var(--purple); background:#30264c; }
+.video-modal-backdrop { z-index:20; }
+.video-modal { width:min(900px,calc(100vw - 32px)); max-width:900px; }
+.video-modal h2 { margin:8px 0 18px; font:600 22px "Space Grotesk",sans-serif; }
+.video-frame { width:100%; overflow:hidden; aspect-ratio:16/9; border:1px solid var(--border); border-radius:12px; background:#050609; }
+.video-frame iframe,.video-frame video { display:block; width:100%; height:100%; border:0; object-fit:contain; }
+.video-fallback-link { display:inline-block; margin-top:13px; color:#bbaaff; font-size:11px; text-decoration:none; }
+@media(max-width:650px) {
+  .game-card-grid { grid-template-columns:1fr; }
+  .games-category-panel .category-choice-list { grid-template-columns:1fr; }
+  .video-modal { padding:20px; }
+}
+
+.video-upload-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.video-upload-success { color:#86e2b3; font-size:11px; }
