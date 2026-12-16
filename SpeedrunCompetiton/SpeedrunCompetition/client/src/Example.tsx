@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
+import { rootClient } from "@rootsdk/client-app";
 import {
   tournamentServiceClient,
   TournamentServiceClientEvent,
@@ -171,6 +172,8 @@ export default function App() {
   const [pendingRuns, setPendingRuns] = useState<any[]>([]);
   const [runTime, setRunTime] = useState("");
   const [runVideoUrl, setRunVideoUrl] = useState("");
+  const [runVideoUploadToken, setRunVideoUploadToken] = useState("");
+  const [videoUploading, setVideoUploading] = useState(false);
   const [runMessage, setRunMessage] = useState("");
   const [runSaving, setRunSaving] = useState(false);
   const [moderatorIdsInput, setModeratorIdsInput] = useState("");
@@ -312,6 +315,27 @@ export default function App() {
     }
   }
 
+  async function chooseRunVideo() {
+    try {
+      setVideoUploading(true);
+      setRunMessage("");
+      const response = await rootClient.assets.fileUpload({ fileType: "all", multiple: false });
+      const token = response.tokens?.[0];
+      if (!token) {
+        setRunMessage("Aucun fichier vidéo n’a été sélectionné.");
+        return;
+      }
+      setRunVideoUploadToken(token);
+      setRunVideoUrl("");
+      setRunMessage("Fichier sélectionné. Il sera enregistré avec ta run.");
+    } catch (err) {
+      console.error("Erreur de sélection de la vidéo :", err);
+      setRunMessage("Impossible de sélectionner le fichier. Vérifie les autorisations Root.");
+    } finally {
+      setVideoUploading(false);
+    }
+  }
+
   async function submitRun(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedTournament) return;
@@ -319,9 +343,10 @@ export default function App() {
     try {
       setRunSaving(true);
       setRunMessage("");
-      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), joinOnly: false });
+      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), videoUploadToken: runVideoUploadToken, joinOnly: false });
       setRunTime("");
       setRunVideoUrl("");
+      setRunVideoUploadToken("");
       setRunMessage("Run envoyée ! Elle apparaîtra dans le classement après validation.");
       const pendingResponse = await runServiceClient.listPending({ tournamentId: selectedTournament.id }).catch(() => ({ submissions: [] }));
       setPendingRuns(pendingResponse.submissions);
@@ -349,7 +374,7 @@ export default function App() {
       setSelectedTournament((item) => item ? { ...item, entrants: item.entrants + 1 } : item);
       setJoinPromptOpen(false);
       await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), joinOnly: false });
-      setRunTime(""); setRunVideoUrl("");
+      setRunTime(""); setRunVideoUrl(""); setRunVideoUploadToken("");
       setRunMessage("Inscription confirmée et run envoyée ! Elle apparaîtra dans le classement après validation.");
       await loadTournaments();
     } catch (err) {
@@ -883,7 +908,8 @@ setRunMessage("Paramètres du tournoi enregistrés.");
                 <p className="detail-help">Entre ton meilleur temps et ajoute une preuve vidéo YouTube. La run sera vérifiée par un modérateur avant d'être classée.</p>
                 <form className="detail-form" onSubmit={submitRun}>
                   <label>Temps réalisé<input value={runTime} onChange={(e) => setRunTime(e.target.value)} placeholder="12:34.567" required /></label>
-                  <label>Lien de la vidéo (YouTube)<input type="url" value={runVideoUrl} onChange={(e) => setRunVideoUrl(e.target.value)} placeholder="https://youtu.be/ID ou youtube.com/watch?v=…" required /></label>
+                  <label>Lien vidéo YouTube (facultatif si tu ajoutes un fichier)<input type="url" value={runVideoUrl} onChange={(e) => { setRunVideoUrl(e.target.value); setRunVideoUploadToken(""); }} placeholder="https://youtu.be/ID ou youtube.com/watch?v=…" required={!runVideoUploadToken} /></label>
+                  <div className="video-upload-row"><button className="secondary-action" type="button" disabled={videoUploading} onClick={() => void chooseRunVideo()}>{videoUploading ? "Sélection…" : "Choisir un fichier vidéo dans Root"}</button>{runVideoUploadToken && <span className="video-upload-success">✓ Fichier prêt à envoyer</span>}</div>
                   {runVideoUrl && <button className="video-preview-link" type="button" onClick={() => setVideoModalUrl(runVideoUrl)}>▶ Prévisualiser la vidéo</button>}
                   <button className="primary" type="submit" disabled={runSaving}>{runSaving ? "Envoi…" : "Envoyer ma run"} <Icon name="arrow" size={16}/></button>
                 </form>
