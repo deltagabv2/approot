@@ -367,7 +367,7 @@ export default function App() {
     if (!selectedTournament) return;
     try {
       setJoinSaving(true);
-      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: "", videoUrl: "", joinOnly: true });
+      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: "", videoUrl: "", videoUploadToken: "", joinOnly: true });
       setIsJoined(true);
       setJoinedTournamentIds((ids) => ids.includes(selectedTournament.id) ? ids : [...ids, selectedTournament.id]);
       setTournaments((items) => items.map((item) => item.id === selectedTournament.id ? { ...item, entrants: item.entrants + 1 } : item));
