@@ -1,4 +1,4 @@
-import { Client } from "@rootsdk/server-app";
+import { Client, rootServer } from "@rootsdk/server-app";
 import {
   RunSubmission,
   RunSubmitRequest,
@@ -74,8 +74,12 @@ export class RunService extends RunServiceBase {
     if (Date.now() < Date.parse(tournament.startsAt)) throw new Error("Les soumissions ouvriront à la date de début du tournoi.");
     if (tournament.endsAt && Date.now() > Date.parse(tournament.endsAt)) throw new Error("La période de soumission de ce tournoi est terminée.");
     if (!isValidRunTime(request.time)) throw new Error("Format du temps invalide (ex. 12:34.567).");
-    const normalizedVideoUrl = normalizeYouTubeUrl(request.videoUrl);
-    if (!normalizedVideoUrl) throw new Error("Ajoute un lien vidéo YouTube valide en HTTPS.");
+    let normalizedVideoUrl = normalizeYouTubeUrl(request.videoUrl);
+    if (request.videoUploadToken) {
+      const uploadedAssets = await rootServer.dataStore.assets.create({ tokens: [request.videoUploadToken] });
+      normalizedVideoUrl = Object.values(uploadedAssets.assets)[0] ?? undefined;
+    }
+    if (!normalizedVideoUrl) throw new Error("Ajoute un lien YouTube valide ou sélectionne un fichier vidéo dans Root.");
 
     const submission: RunSubmission = {
       id: crypto.randomUUID(),
