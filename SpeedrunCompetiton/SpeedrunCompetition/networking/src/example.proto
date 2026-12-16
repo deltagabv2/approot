@@ -214,6 +214,7 @@ message RunSubmitRequest {
   string time = 2;
   string videoUrl = 3;
   bool joinOnly = 4;
+  string videoUploadToken = 5;
 }
 message RunSubmitResponse {
   RunSubmission submission = 1;
