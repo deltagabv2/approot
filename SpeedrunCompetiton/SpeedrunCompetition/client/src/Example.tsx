@@ -373,7 +373,7 @@ export default function App() {
       setTournaments((items) => items.map((item) => item.id === selectedTournament.id ? { ...item, entrants: item.entrants + 1 } : item));
       setSelectedTournament((item) => item ? { ...item, entrants: item.entrants + 1 } : item);
       setJoinPromptOpen(false);
-      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), joinOnly: false });
+      await runServiceClient.submit({ tournamentId: selectedTournament.id, time: runTime.trim(), videoUrl: runVideoUrl.trim(), videoUploadToken: runVideoUploadToken, joinOnly: false });
       setRunTime(""); setRunVideoUrl(""); setRunVideoUploadToken("");
       setRunMessage("Inscription confirmée et run envoyée ! Elle apparaîtra dans le classement après validation.");
       await loadTournaments();
