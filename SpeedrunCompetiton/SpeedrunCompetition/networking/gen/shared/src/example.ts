@@ -479,6 +479,8 @@ export interface RunSubmitRequest {
     videoUrl: string;
     /** @generated from protobuf field: bool joinOnly = 4 */
     joinOnly: boolean;
+    /** @generated from protobuf field: string videoUploadToken = 5 */
+    videoUploadToken: string;
 }
 /**
  * @generated from protobuf message RunSubmitResponse
@@ -2107,7 +2109,8 @@ class RunSubmitRequest$Type extends MessageType<RunSubmitRequest> {
             { no: 1, name: "tournamentId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
             { no: 2, name: "time", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
             { no: 3, name: "videoUrl", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
-            { no: 4, name: "joinOnly", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
+            { no: 4, name: "joinOnly", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
+            { no: 5, name: "videoUploadToken", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
         ]);
     }
     create(value?: PartialMessage<RunSubmitRequest>): RunSubmitRequest {
@@ -2116,6 +2119,7 @@ class RunSubmitRequest$Type extends MessageType<RunSubmitRequest> {
         message.time = "";
         message.videoUrl = "";
         message.joinOnly = false;
+        message.videoUploadToken = "";
         if (value !== undefined)
             reflectionMergePartial<RunSubmitRequest>(this, message, value);
         return message;
@@ -2136,6 +2140,9 @@ class RunSubmitRequest$Type extends MessageType<RunSubmitRequest> {
                     break;
                 case /* bool joinOnly */ 4:
                     message.joinOnly = reader.bool();
+                    break;
+                case /* string videoUploadToken */ 5:
+                    message.videoUploadToken = reader.string();
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -2160,6 +2167,8 @@ class RunSubmitRequest$Type extends MessageType<RunSubmitRequest> {
             writer.tag(3, WireType.LengthDelimited).string(message.videoUrl);
         if (message.joinOnly !== false)
             writer.tag(4, WireType.Varint).bool(message.joinOnly);
+        if (message.videoUploadToken !== "")
+            writer.tag(5, WireType.LengthDelimited).string(message.videoUploadToken);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
