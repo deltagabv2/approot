@@ -1289,3 +1289,6 @@ nav {
   .games-category-panel .category-choice-list { grid-template-columns:1fr; }
   .video-modal { padding:20px; }
 }
+
+.video-upload-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.video-upload-success { color:#86e2b3; font-size:11px; }
