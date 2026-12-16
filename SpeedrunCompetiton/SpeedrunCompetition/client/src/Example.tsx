@@ -101,12 +101,6 @@ const nav = [
   { label: "Jeux", icon: "game" as const },
 ];
 
-const runners = [
-  { rank: "01", name: "Nexu", game: "Celeste", time: "28:41.52", initials: "NX", tone: "violet", trend: "+2" },
-  { rank: "02", name: "Kiro", game: "Minecraft", time: "12:08.319", initials: "KI", tone: "cyan", trend: "—" },
-  { rank: "03", name: "Luma", game: "Hollow Knight", time: "34:52.10", initials: "LU", tone: "orange", trend: "+1" },
-];
-
 function Stat({
   icon,
   label,
