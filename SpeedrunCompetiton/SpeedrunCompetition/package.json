@@ -19,7 +19,7 @@
     "typescript": "^5.8.2"
   },
   "scripts": {
-    "build": "npm run build --workspaces",
+    "build": "npm run build --prefix networking && npm run build --prefix server && npm run build --prefix client",
     "clean": "node clean.js"
   },
   "workspaces": {
