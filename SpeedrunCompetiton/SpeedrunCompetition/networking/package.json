@@ -1,6 +1,6 @@
 {
   "name": "@speedruncompetition/networking",
   "scripts": {
-    "build": "rootsdk build proto && npm run build --prefix ./gen/shared && npm run build --prefix ./gen/server && npm run build --prefix ./gen/client"
+    "build": "npm run build --prefix ./gen/shared && rootsdk build proto && npm run build --prefix ./gen/shared && npm run build --prefix ./gen/server && npm run build --prefix ./gen/client"
   }
 }
