@@ -62,7 +62,11 @@ export class TournamentService extends TournamentServiceBase {
   
     const participantMap = await listTournamentParticipants();
     const joinedTournamentIds = Object.entries(participantMap).filter((entry: [string, string[]]) => entry[1].includes(_client.userId)).map(([id]) => id);
-    return { tournaments: normalizedTournaments, isAdmin: await isCommunityAdmin(_client), joinedTournamentIds };
+    return {
+      tournaments: normalizedTournaments,
+      isAdmin: await isCommunityAdmin(_client),
+      joinedTournamentIds,
+    };
   }
 
   async create(
