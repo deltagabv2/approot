@@ -1,6 +1,6 @@
 {
   "name": "@speedruncompetition/networking",
   "scripts": {
-    "build": "rootsdk build proto && npx tsc -p ./gen/shared/tsconfig.json && npx tsc -p ./gen/shared/tsconfig-esm.json && npm run build --prefix ./gen/server && npm run build --prefix ./gen/client"
+    "build": "rootsdk build proto && npm run build --prefix ./gen/shared && npm run build --prefix ./gen/server && npm run build --prefix ./gen/client"
   }
 }
