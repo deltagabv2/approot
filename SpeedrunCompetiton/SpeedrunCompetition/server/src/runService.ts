@@ -94,6 +94,7 @@ export class RunService extends RunServiceBase {
       moderatorComment: "",
     };
     await saveRun(submission);
+    // The response confirms that the runner is registered in the tournament.
     return { submission, joined: true };
   }
 
